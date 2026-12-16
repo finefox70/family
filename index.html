@@ -3548,7 +3548,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const startYear = sunday.getFullYear();
         const endYear = saturday.getFullYear();
         const endYearHtml = startYear === endYear ? '' : `<span class="hidden sm:inline">${endYear}.</span>`;
-        rangeEl.innerHTML = `<span class="hidden sm:inline">${startYear}.</span>${formatMonthDay(sunday.getMonth() + 1, sunday.getDate())} ~ ${endYearHtml}${formatMonthDay(saturday.getMonth() + 1, saturday.getDate())}`;
+        // 같은 달이면 뒷날짜는 일만 표시: 12.13 ~ 19
+        const endText = sunday.getMonth() === saturday.getMonth()
+          ? String(saturday.getDate())
+          : formatMonthDay(saturday.getMonth() + 1, saturday.getDate());
+        rangeEl.innerHTML = `<span class="hidden sm:inline">${startYear}.</span>${formatMonthDay(sunday.getMonth() + 1, sunday.getDate())} ~ ${endYearHtml}${endText}`;
       }
 
       const todayStr = formatDate(new Date());
