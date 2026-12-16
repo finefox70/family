@@ -406,10 +406,15 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
   button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   #mainHeader > div > div > button[id], section > div:first-child button[title], section > div:first-child .rounded-full.w-6 { width: 36px; }
   #mainHeader nav button { padding-left: 7px; padding-right: 7px; }
-  #calendarGrid button, #weekList button[onclick^="openScheduleModal"] { min-height: 28px; }
-  #calendarGrid button::after { height: 36px; }
+  #weekList button[onclick^="openScheduleModal"] { min-height: 28px; }
+  /* 월간 달력: 세로 간격을 좁혀 한 달이 한눈에 들어오게 함 */
+  #calendarGrid .cal-cell { min-height: 36px; padding: 2px 3px; }
+  #calendarGrid button { min-width: 22px; height: 22px; min-height: 22px; padding: 0 2px; font-size: 13px; }
+  #calendarGrid button::after { height: 28px; }
+  #calendarGrid .cal-badges { margin-top: 1px; gap: 1px; }
+  #calendarGrid .cal-badges > span { height: 18px; min-width: 18px; }
   #weekList button[title], #monthSelectedList button[title] { width: 36px; }
-  .holiday-label { flex-basis: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.15; margin: 0 -3px; padding-left: 2px; letter-spacing: -0.07em; }
+  .holiday-label { flex-basis: 100%; line-height: 12px; letter-spacing: -0.06em; padding-left: 2px; }
   #weekList .wk-holiday-pill { font-size: 10px; padding: 2px 3px; letter-spacing: -0.05em; word-break: keep-all; }
   #weekList button[onclick^="openScheduleModal"] { align-items: center; }
   #scheduleForm button[onclick^="clearFormEndDate"] { min-height: 0; }
@@ -2357,6 +2362,16 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return map[dateStr.slice(0, 10)] || null;
     }
 
+    // 휴대폰 달력 칸에 한 줄로 들어가는 이름 (전체 이름은 날짜를 누르면 아래에 표시)
+    function getShortHolidayName(name) {
+      return name
+        .replace('부처님오신날', '부처님')
+        .replace('대체공휴일', '대체휴일')
+        .replace('임시공휴일', '임시휴일')
+        .replace(/^.*선거일$/, '선거일')
+        .replace(/ /g, '');
+    }
+
     function formatDate(d) {
       if (!(d instanceof Date) || isNaN(d.getTime())) d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -4046,7 +4061,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
       gridEl.innerHTML = visibleCells.map(cell => {
         if (cell.type === 'other') {
-          return `<div class="cal-other-month min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 text-[11px] font-semibold">${cell.day}</div>`;
+          return `<div class="cal-cell cal-other-month min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 text-[11px] font-semibold">${cell.day}</div>`;
         }
 
         const ds = cell.dateStr;
@@ -4072,7 +4087,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         let subLabel = '';
         if (holidayName) {
-          subLabel = `<span class="holiday-label text-[8px] sm:text-[9px] font-bold text-rose-400 truncate leading-tight">${escapeHtml(holidayName).replace('부처님오신날', '부처님<wbr>오신날').replace('대체공휴일', '대체<wbr>공휴일')}</span>`;
+          subLabel = `<span class="holiday-label text-[8px] sm:text-[9px] font-bold text-rose-400 truncate leading-tight"><span class="sm:hidden">${escapeHtml(getShortHolidayName(holidayName))}</span><span class="hidden sm:inline">${escapeHtml(holidayName)}</span></span>`;
         } else if (lunarMilestone) {
           subLabel = `<span class="text-[8px] sm:text-[9px] text-stone-400 font-medium truncate leading-tight">${lunarMilestone}</span>`;
         }
@@ -4128,11 +4143,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             ? `<span class="text-[9px] font-extrabold text-stone-400 pl-0.5 leading-none shrink-0">+${overflowCount}</span>`
             : '';
 
-          badgesHtml = `<div class="flex flex-wrap items-center gap-0.5 mt-1">${rendered.join('')}${overflowHtml}</div>`;
+          badgesHtml = `<div class="cal-badges flex flex-wrap items-center gap-0.5 mt-1">${rendered.join('')}${overflowHtml}</div>`;
         }
 
         return `
-          <div onclick="selectMonthDate('${ds}')" class="min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 ${cellBg} cursor-pointer transition flex flex-col overflow-hidden">
+          <div onclick="selectMonthDate('${ds}')" class="cal-cell min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 ${cellBg} cursor-pointer transition flex flex-col overflow-hidden">
             <div class="cal-top-row flex items-center justify-between gap-0.5 min-w-0">${numBtn}${subLabel}</div>
             ${badgesHtml}
           </div>
