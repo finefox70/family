@@ -4439,6 +4439,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     // 선택된 시간 목록 (구성원 다중 선택처럼 여러 개 선택 가능)
     let formTimeSet = [];
+    const QUICK_TIME_VALUES = ['09:00', '12:00', '18:30'];
 
     function getFormTimeValue() {
       return [...formTimeSet].sort().join(',');
@@ -4458,6 +4459,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         formTimeSet = formTimeSet.filter(t => t !== val);
       } else {
         formTimeSet = [...formTimeSet, val].sort();
+      }
+      // 오전·점심·저녁을 모두 선택하면 '종일'로 자동 전환 (구성원 전체 선택 시 '가족'이 되는 것과 같은 방식)
+      if (QUICK_TIME_VALUES.every(t => formTimeSet.includes(t))) {
+        formTimeSet = [];
       }
       syncFormTimeUi(true);
     }
