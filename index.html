@@ -4058,6 +4058,22 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       renderMonthView();
     }
 
+    // 월간 달력 탭 규칙: 처음 누르면 선택(메모 보기)만, 이미 선택된 날짜의 숫자를 다시 누르면 쓰기
+    let calendarArmedDateStr = '';
+
+    function onCalendarCellTap(dateStr) {
+      calendarArmedDateStr = dateStr;
+      selectMonthDate(dateStr);
+    }
+
+    function onCalendarNumberTap(dateStr) {
+      if (calendarArmedDateStr === dateStr && selectedDateStr === dateStr) {
+        openScheduleModal(dateStr);
+        return;
+      }
+      onCalendarCellTap(dateStr);
+    }
+
     function selectMonthDate(dateStr) {
       selectedDateStr = dateStr;
       if (currentTab === 'month') {
@@ -4131,8 +4147,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         const numColor = isWeekend ? 'text-rose-500' : 'text-stone-700';
         const numBtn = isToday
-          ? `<button type="button" onclick="event.stopPropagation(); openScheduleModal('${ds}')" class="min-w-[24px] h-[24px] sm:min-w-[26px] sm:h-[26px] px-1 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs inline-flex items-center justify-center shrink-0">${cell.day}</button>`
-          : `<button type="button" onclick="event.stopPropagation(); openScheduleModal('${ds}')" class="min-w-[24px] h-[24px] sm:min-w-[26px] sm:h-[26px] px-1 rounded-lg hover:bg-stone-200/70 font-extrabold text-xs ${numColor} inline-flex items-center justify-center shrink-0">${cell.day}</button>`;
+          ? `<button type="button" onclick="event.stopPropagation(); onCalendarNumberTap('${ds}')" class="min-w-[24px] h-[24px] sm:min-w-[26px] sm:h-[26px] px-1 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs inline-flex items-center justify-center shrink-0">${cell.day}</button>`
+          : `<button type="button" onclick="event.stopPropagation(); onCalendarNumberTap('${ds}')" class="min-w-[24px] h-[24px] sm:min-w-[26px] sm:h-[26px] px-1 rounded-lg hover:bg-stone-200/70 font-extrabold text-xs ${numColor} inline-flex items-center justify-center shrink-0">${cell.day}</button>`;
 
         let subLabel = '';
         if (holidayName) {
@@ -4197,7 +4213,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         }
 
         return `
-          <div onclick="selectMonthDate('${ds}')" class="cal-cell min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 ${cellBg} cursor-pointer transition flex flex-col overflow-hidden">
+          <div onclick="onCalendarCellTap('${ds}')" class="cal-cell min-h-[42px] sm:min-h-[64px] p-1 sm:p-1.5 ${cellBg} cursor-pointer transition flex flex-col overflow-hidden">
             <div class="cal-top-row flex items-center justify-between gap-0.5 min-w-0">${numBtn}${subLabel}</div>
             ${badgesHtml}
           </div>
