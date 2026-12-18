@@ -769,12 +769,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <label class="text-[10px] sm:text-[11px] font-bold text-stone-500">시간</label>
             <div class="flex items-center gap-1">
               <button type="button" data-qtime="" onclick="setQuickFormTime('')" class="quick-time-btn px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-[11px] font-bold transition">종일</button>
-              <button type="button" data-qtime="09:00" onclick="setQuickFormTime('09:00')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">오전</button>
-              <button type="button" data-qtime="12:00" onclick="setQuickFormTime('12:00')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">점심</button>
-              <button type="button" data-qtime="18:30" onclick="setQuickFormTime('18:30')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">저녁</button>
+              <button type="button" data-qtime="09:00" onclick="toggleQuickFormTime('09:00')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">오전</button>
+              <button type="button" data-qtime="12:00" onclick="toggleQuickFormTime('12:00')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">점심</button>
+              <button type="button" data-qtime="18:30" onclick="toggleQuickFormTime('18:30')" class="quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition">저녁</button>
             </div>
           </div>
-          <input type="time" id="formTime" oninput="updateQuickTimeButtons()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <input type="time" id="formTime" oninput="onFormTimeInput()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <p id="formTimeSummary" class="hidden mt-1 text-[11px] font-bold text-indigo-500"></p>
         </div>
 
         <div class="space-y-1 sm:space-y-1.5">
@@ -2403,15 +2404,33 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return new Date(y, m - 1, d);
     }
 
+    // 시간 값은 "09:00" 또는 연속 일정용 "09:00,12:00"(쉼표 구분, 이른 시간순)으로 저장됩니다.
+    function parseTimeList(timeStr) {
+      const out = [];
+      String(timeStr || '').split(',').forEach(tok => {
+        const m = tok.trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return;
+        const v = `${String(parseInt(m[1], 10)).padStart(2, '0')}:${m[2]}`;
+        if (!out.includes(v)) out.push(v);
+      });
+      return out.sort();
+    }
+
     function formatKoreanTime(timeStr) {
       if (!timeStr) return '종일';
-      const m = String(timeStr).trim().match(/(\d{1,2}):(\d{2})/);
-      if (!m) return timeStr;
-      let h = parseInt(m[1], 10);
-      const min = m[2];
-      const isPm = h >= 12;
-      if (h > 12) h -= 12;
-      return `${isPm ? '오후' : '오전'} ${h}:${min}`;
+      const list = parseTimeList(timeStr);
+      if (list.length === 0) {
+        const m = String(timeStr).trim().match(/(\d{1,2}):(\d{2})/);
+        if (!m) return timeStr;
+        list.push(`${m[1].padStart(2, '0')}:${m[2]}`);
+      }
+      return list.map(t => {
+        const [hh, min] = t.split(':');
+        let h = parseInt(hh, 10);
+        const isPm = h >= 12;
+        if (h > 12) h -= 12;
+        return `${isPm ? '오후' : '오전'} ${h}:${min}`;
+      }).join('·');
     }
 
     function parseMemberList(memberStr) {
@@ -2517,31 +2536,38 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         }
       }
 
+      const normalizeOneTime = (tok) => {
+        const ts = String(tok).trim();
+        const pmMatch = ts.match(/(?:오후|pm)\s*(\d{1,2}):(\d{1,2})/i);
+        const amMatch = ts.match(/(?:오전|am)\s*(\d{1,2}):(\d{1,2})/i);
+        if (pmMatch) {
+          let h = parseInt(pmMatch[1], 10);
+          if (h < 12) h += 12;
+          return `${String(h).padStart(2, '0')}:${String(parseInt(pmMatch[2], 10)).padStart(2, '0')}`;
+        }
+        if (amMatch) {
+          let h = parseInt(amMatch[1], 10);
+          if (h === 12) h = 0;
+          return `${String(h).padStart(2, '0')}:${String(parseInt(amMatch[2], 10)).padStart(2, '0')}`;
+        }
+        const hm = ts.match(/(\d{1,2}):(\d{2})/);
+        if (hm) {
+          const h = Math.min(23, Math.max(0, parseInt(hm[1], 10)));
+          const m = Math.min(59, Math.max(0, parseInt(hm[2], 10)));
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+        return '';
+      };
+
       let timeStr = '';
       const rawTime = raw && raw.time;
       if (rawTime !== undefined && rawTime !== null && rawTime !== '') {
         if (rawTime instanceof Date && !isNaN(rawTime.getTime())) {
           timeStr = `${String(rawTime.getHours()).padStart(2, '0')}:${String(rawTime.getMinutes()).padStart(2, '0')}`;
         } else {
-          const ts = String(rawTime).trim();
-          const pmMatch = ts.match(/(?:오후|pm)\s*(\d{1,2}):(\d{1,2})/i);
-          const amMatch = ts.match(/(?:오전|am)\s*(\d{1,2}):(\d{1,2})/i);
-          if (pmMatch) {
-            let h = parseInt(pmMatch[1], 10);
-            if (h < 12) h += 12;
-            timeStr = `${String(h).padStart(2, '0')}:${String(parseInt(pmMatch[2], 10)).padStart(2, '0')}`;
-          } else if (amMatch) {
-            let h = parseInt(amMatch[1], 10);
-            if (h === 12) h = 0;
-            timeStr = `${String(h).padStart(2, '0')}:${String(parseInt(amMatch[2], 10)).padStart(2, '0')}`;
-          } else {
-            const hm = ts.match(/(\d{1,2}):(\d{2})/);
-            if (hm) {
-              const h = Math.min(23, Math.max(0, parseInt(hm[1], 10)));
-              const m = Math.min(59, Math.max(0, parseInt(hm[2], 10)));
-              timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-            }
-          }
+          // 쉼표로 구분된 여러 시간(연속 일정)도 모두 보존합니다.
+          const tokens = String(rawTime).split(',').map(normalizeOneTime).filter(Boolean);
+          timeStr = [...new Set(tokens)].sort().join(',');
         }
       }
 
@@ -3388,10 +3414,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
       for (const it of items) {
         if (!it.time) continue;
-        const m = String(it.time).match(/(\d{1,2}):(\d{2})/);
-        if (!m) continue;
-        const itemMinutes = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-        if (itemMinutes < nowMinutes) {
+        const slotMinutes = parseTimeList(it.time).map(t => {
+          const [hh, mm] = t.split(':');
+          return parseInt(hh, 10) * 60 + parseInt(mm, 10);
+        });
+        if (slotMinutes.length === 0) continue;
+        // 연속 일정(여러 시간대)은 마지막 시간대가 지나야 '지난 일정'으로 봅니다.
+        const lastMinutes = slotMinutes[slotMinutes.length - 1];
+        if (lastMinutes < nowMinutes) {
           pastIds.add(String(it.id));
         } else if (!nextId) {
           nextId = String(it.id);
@@ -4407,16 +4437,61 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
     }
 
+    // 선택된 시간 목록 (구성원 다중 선택처럼 여러 개 선택 가능)
+    let formTimeSet = [];
+
+    function getFormTimeValue() {
+      return [...formTimeSet].sort().join(',');
+    }
+
+    // 값("09:00" 또는 "09:00,12:00")으로 선택 상태를 통째로 설정 (새 일정 초기화·수정 모달 열기)
     function setQuickFormTime(val) {
+      formTimeSet = parseTimeList(val);
+      syncFormTimeUi(true);
+    }
+
+    // 빠른 선택 칩: '종일'은 전체 해제, 나머지는 눌러서 켜고 끄기
+    function toggleQuickFormTime(val) {
+      if (!val) {
+        formTimeSet = [];
+      } else if (formTimeSet.includes(val)) {
+        formTimeSet = formTimeSet.filter(t => t !== val);
+      } else {
+        formTimeSet = [...formTimeSet, val].sort();
+      }
+      syncFormTimeUi(true);
+    }
+
+    // 시간 직접 입력: 입력한 시간 하나로 선택을 대체
+    function onFormTimeInput() {
+      const v = (document.getElementById('formTime')?.value || '').trim();
+      formTimeSet = v ? [v] : [];
+      syncFormTimeUi(false);
+    }
+
+    function syncFormTimeUi(updateInput) {
       const timeInput = document.getElementById('formTime');
-      if (timeInput) timeInput.value = val;
+      if (timeInput && updateInput) {
+        // 1개일 때만 입력칸에 표시, 2개 이상이면 비우고 아래 요약 문구로 안내
+        timeInput.value = formTimeSet.length === 1 ? formTimeSet[0] : '';
+      }
+      const summary = document.getElementById('formTimeSummary');
+      if (summary) {
+        if (formTimeSet.length > 1) {
+          summary.textContent = `연속 일정 · ${formatKoreanTime(getFormTimeValue())}`;
+          summary.classList.remove('hidden');
+        } else {
+          summary.textContent = '';
+          summary.classList.add('hidden');
+        }
+      }
       updateQuickTimeButtons();
     }
 
     function updateQuickTimeButtons() {
-      const currentTime = (document.getElementById('formTime')?.value || '').trim();
       document.querySelectorAll('.quick-time-btn').forEach(btn => {
-        const isSelected = (btn.dataset.qtime || '') === currentTime;
+        const q = (btn.dataset.qtime || '');
+        const isSelected = q === '' ? formTimeSet.length === 0 : formTimeSet.includes(q);
         btn.className = isSelected
           ? 'quick-time-btn px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-[11px] font-bold transition'
           : 'quick-time-btn form-chip-idle px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-bold transition';
@@ -4600,7 +4675,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const title = document.getElementById('formTitle').value.trim();
         const startDateStr = document.getElementById('formDate').value;
         const endDateStr = document.getElementById('formEndDate').value;
-        const timeStr = document.getElementById('formTime').value.trim();
+        const timeStr = getFormTimeValue();
         const repeatType = document.getElementById('formRepeatType').value || 'FALSE';
         const memoStr = document.getElementById('formMemo').value.trim();
 
