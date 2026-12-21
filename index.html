@@ -2416,7 +2416,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return out.sort();
     }
 
-    function formatKoreanTime(timeStr) {
+    // hideAm=true: 오전 표기는 생략하고 오후만 표시 (주간·월간 카드용)
+    function formatKoreanTime(timeStr, hideAm = false) {
       if (!timeStr) return '종일';
       const list = parseTimeList(timeStr);
       if (list.length === 0) {
@@ -2429,7 +2430,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         let h = parseInt(hh, 10);
         const isPm = h >= 12;
         if (h > 12) h -= 12;
-        return `${isPm ? '오후' : '오전'} ${h}:${min}`;
+        return `${isPm ? '오후 ' : (hideAm ? '' : '오전 ')}${h}:${min}`;
       }).join('·');
     }
 
@@ -3508,7 +3509,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               ${renderMemberBadgesHtml(item.member, false)}
               ${annivTag}
               ${isNext ? '<span class="next-pulse-badge text-[13px] leading-none shrink-0" role="img" aria-label="다음 일정" title="다음 일정">⏰</span>' : ''}
-              ${item.time ? `<span class="schedule-time-label text-[10px] sm:text-[11px] font-bold shrink-0">${formatKoreanTime(item.time)}</span>` : ''}
+              ${item.time ? `<span class="schedule-time-label text-[10px] sm:text-[11px] font-bold shrink-0">${formatKoreanTime(item.time, true)}</span>` : ''}
               <span class="text-xs sm:text-[13px] font-bold text-stone-800 truncate">${escapeHtml(item.title)}</span>
               ${hasMemo ? '<i class="fa-regular fa-note-sticky text-[10px] text-stone-400 shrink-0"></i>' : ''}
             </div>
