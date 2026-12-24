@@ -830,6 +830,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           <input type="text" id="formTitle" maxlength="100" required placeholder="일정 제목 (예: 가족 외식, 수영장, 병원)" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
 
+        <div id="formScopeBox" class="fx-hidden">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">
+            <button type="button" id="formScopeAll" onclick="setEditScope('all')" class="fx-btn"></button>
+            <button type="button" id="formScopeOne" onclick="setEditScope('one')" class="fx-btn"></button>
+          </div>
+          <p id="formScopeHint" class="fx-label" style="margin-top:5px;line-height:1.5"></p>
+        </div>
+
         <div id="formDateRow" class="grid grid-cols-2 gap-1.5 sm:gap-2">
           <div>
             <label id="formDateLabel" class="block text-[10px] sm:text-[11px] font-bold text-stone-500 mb-0.5 sm:mb-1">시작 날짜</label>
@@ -882,10 +890,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         </div>
 
         <div id="editCopyBar" class="hidden flex items-center gap-1.5 pt-0.5">
-          <button type="button" onclick="copyScheduleAsTemplate(currentEditScheduleId)" class="px-2.5 py-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 text-[11px] font-bold transition inline-flex items-center gap-1">
+          <button type="button" onclick="copyScheduleAsTemplate(currentOpenedId)" class="px-2.5 py-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 text-[11px] font-bold transition inline-flex items-center gap-1">
             <i class="fa-regular fa-copy text-[10px]"></i><span>일정 복사</span>
           </button>
-          <button type="button" onclick="copyScheduleToNextWeek(currentEditScheduleId, currentEditViewDate)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[11px] font-bold transition inline-flex items-center gap-1">
+          <button type="button" onclick="copyScheduleToNextWeek(currentOpenedId, currentEditViewDate)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[11px] font-bold transition inline-flex items-center gap-1">
             <i class="fa-solid fa-forward text-[10px]"></i><span>다음 주 복사</span>
           </button>
         </div>
@@ -1142,6 +1150,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     let pendingDeleteScheduleId = null;
     let currentEditScheduleId = null;
     let currentEditViewDate = '';
+    let currentOpenedId = null;  // 사용자가 실제로 연 일정 (기간 전체 수정 중에는 currentEditScheduleId가 첫날을 가리킴)
+    let editGroup = null;        // 기간 일정 묶음: { base, start, end, total, items } 또는 확인하지 못했으면 { unknown: true }
+    let editScope = 'one';       // 'all' 기간 전체 | 'one' 이 날만
+    let editBaseline = null;     // 수정 창을 열 때의 값 (바꾼 항목만 다른 날에 적용하기 위함)
     let selectedFormMemberOrder = ['가족'];
     let floatingAuthTimer = null;
     let floatingAuthSeq = 0;
@@ -4861,15 +4873,20 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (el) el.value = '';
     }
 
-    // 종료 날짜는 새로 등록하는 일반 일정에서만 쓰므로, 수정·반복일 때는 숨김
+    // 종료 날짜는 등록과 수정 모두에서 사용. 매년 반복이거나 기간 일정의 '이 날만' 수정일 때만 숨김
     function updateEndDateVisibility() {
-      const usable = !currentEditScheduleId && document.getElementById('formRepeatType').value === 'FALSE';
+      const isOneDayOfGroup = Boolean(currentEditScheduleId && editGroup && editScope === 'one');
+      const usable = document.getElementById('formRepeatType').value === 'FALSE' && !isOneDayOfGroup;
       document.getElementById('formEndDateBox').classList.toggle('hidden', !usable);
       document.getElementById('formDateRow').classList.toggle('grid-cols-2', usable);
       document.getElementById('formDateLabel').innerText = usable ? '시작 날짜' : '날짜';
     }
 
     function selectFormRepeatType(rtype) {
+      if (rtype !== 'FALSE' && currentEditScheduleId && editGroup && editScope === 'all') {
+        showToast("기간 일정은 '이 날만'을 고른 뒤 매년 반복으로 바꿀 수 있습니다.", true);
+        return;
+      }
       const input = document.getElementById('formRepeatType');
       if (input) input.value = rtype;
       document.querySelectorAll('.form-rtype-btn').forEach(btn => {
@@ -4907,6 +4924,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function openScheduleModal(defaultDate) {
       requireAuth(() => {
         currentEditScheduleId = null;
+        resetEditGroup();
         document.getElementById('scheduleModalTitle').innerText = '새 가족 일정 등록';
         setScheduleSubmitButtonsState(
           '<i class="fa-solid fa-check"></i><span>저장하기</span>',
@@ -4943,11 +4961,214 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       renderFormAttachments();
     }
 
+    // ---------- 기간 일정 수정 ----------
+    // 여러 날 일정은 '제목 (1/3)'처럼 하루씩 나뉘어 저장되므로, 수정할 때 다시 하나의 기간으로 묶음
+    function parsePeriodTitle(title) {
+      const m = String(title || '').match(/^([\s\S]*\S)\s\((\d{1,2})\/(\d{1,2})\)$/);
+      if (!m) return null;
+      const index = Number(m[2]);
+      const total = Number(m[3]);
+      return total >= 2 && total <= MAX_PERIOD_DAYS && index >= 1 && index <= total ? { base: m[1], index, total } : null;
+    }
+
+    function getDaysBetween(startStr, endStr) {
+      return Math.round((parseLocalDateStr(endStr) - parseLocalDateStr(startStr)) / 86400000);
+    }
+
+    function getPeriodRange(item) {
+      const p = isRecurringAnniversaryItem(item) || !isValidDateStr(item.date) ? null : parsePeriodTitle(item.title);
+      if (!p) return null;
+      const start = shiftLocalDateStr(item.date, 1 - p.index);
+      return { ...p, start, end: shiftLocalDateStr(start, p.total - 1) };
+    }
+
+    // 제목·순번·날짜가 모두 맞는 일정만 같은 기간으로 인정
+    function findPeriodGroup(item) {
+      const range = getPeriodRange(item);
+      if (!range) return null;
+      const createdAt = id => String(id).split('_')[0];
+      const items = [];
+      for (let i = 0; i < range.total; i++) {
+        const date = shiftLocalDateStr(range.start, i);
+        const title = `${range.base} (${i + 1}/${range.total})`;
+        const found = date === item.date
+          ? [item]
+          : schedules.filter(it => it.date === date && it.title === title && !isRecurringAnniversaryItem(it));
+        const best = found.find(it => createdAt(it.id) === createdAt(item.id)) || found.find(it => it.member === item.member) || found[0];
+        if (best) items.push(best);
+      }
+      const isComplete = items.length === range.total;
+      if (!isComplete && !isDateRangeLoaded(range.start, range.end)) return { unknown: true };
+      return items.length >= 2 ? { ...range, items } : null;
+    }
+
+    function resetEditGroup() {
+      editGroup = null;
+      editScope = 'one';
+      editBaseline = null;
+      currentOpenedId = null;
+      document.getElementById('formScopeBox').classList.add('fx-hidden');
+    }
+
+    function setEditScope(scope) {
+      const opened = findKnownScheduleById(currentOpenedId);
+      if (!opened || !editGroup || editGroup.unknown) return;
+      const titleInput = document.getElementById('formTitle');
+      const typed = parsePeriodTitle(titleInput.value.trim());
+      const base = typed ? typed.base : titleInput.value.trim();
+      const isAll = scope === 'all';
+      if (isAll) selectFormRepeatType('FALSE');
+      editScope = scope;
+      currentEditScheduleId = String(isAll ? editGroup.items[0].id : opened.id);
+      const own = parsePeriodTitle(opened.title);
+      titleInput.value = isAll ? base : `${base} (${own.index}/${own.total})`;
+      document.getElementById('formDate').value = isAll ? editGroup.start : opened.date;
+      document.getElementById('formEndDate').value = isAll ? editGroup.end : '';
+
+      document.getElementById('formScopeBox').classList.remove('fx-hidden');
+      document.getElementById('formScopeAll').innerText = `기간 전체 (${editGroup.total}일)`;
+      document.getElementById('formScopeOne').innerText = `이 날만 (${formatMonthDay(Number(opened.date.slice(5, 7)), Number(opened.date.slice(8, 10)))})`;
+      document.getElementById('formScopeAll').classList.toggle('fx-btn-main', isAll);
+      document.getElementById('formScopeOne').classList.toggle('fx-btn-main', !isAll);
+      document.getElementById('formScopeHint').innerText = isAll
+        ? '바꾼 항목만 모든 날에 적용됩니다.'
+        : '다른 날의 일정은 그대로 둡니다.';
+      updateEndDateVisibility();
+      updateFormLunarHint();
+      renderFormAttachments();
+    }
+
+    function readFormContent() {
+      return {
+        member: getSelectedFormMembers().join(','),
+        memo: document.getElementById('formMemo').value.trim(),
+        time: getFormTimeValue()
+      };
+    }
+
+    function hasFilesOn(id) {
+      return getAttachments(id).length > 0 || uploadJobs.some(j => j.scheduleId === String(id));
+    }
+
+    /**
+     * 수정한 기간에 맞춰 각 날짜의 일정을 정함 → { slots: [{ date, item }], removed: [일정] }
+     * - 길이가 같으면 기간 전체를 그대로 옮김
+     * - 길이가 바뀌면 겹치는 날은 그대로 두고, 모자란 날은 추가, 남는 날은 삭제
+     */
+    function planPeriodDays(items, oldStart, oldEnd, newStart, newEnd) {
+      const length = getDaysBetween(newStart, newEnd);
+      if (length === getDaysBetween(oldStart, oldEnd)) {
+        const offset = getDaysBetween(oldStart, newStart);
+        return { slots: items.map(item => ({ date: shiftLocalDateStr(item.date, offset), item })), removed: [] };
+      }
+      const slots = [];
+      for (let i = 0; i <= length; i++) {
+        const date = shiftLocalDateStr(newStart, i);
+        slots.push({ date, item: items.find(it => it.date === date) || null });
+      }
+      const used = new Set(slots.map(s => s.item).filter(Boolean));
+      const removed = [];
+      items.filter(it => !used.has(it)).forEach(item => {
+        const empty = slots.find(s => !s.item);
+        if (empty) {
+          empty.item = item;
+          return;
+        }
+        // 빠지는 날에 첨부 파일이 있으면, 첨부가 없는 남은 날로 옮겨 파일을 지킴
+        const target = hasFilesOn(item.id) ? slots.find(s => !hasFilesOn(s.item.id)) : null;
+        if (target) {
+          removed.push(target.item);
+          target.item = { ...target.item, id: item.id };
+        } else {
+          removed.push(item);
+        }
+      });
+      return { slots, removed };
+    }
+
+    // 기간 전체 저장. 취소하면 false
+    function savePeriodEdit(sourceItems, oldStart, oldEnd, newStart, newEnd, rawTitle, newFiles) {
+      const { slots, removed } = planPeriodDays(sourceItems, oldStart, oldEnd, newStart, newEnd);
+      if (removed.length > 0) {
+        const lostFiles = removed.reduce((n, it) => n + (slots.some(s => s.item && s.item.id === it.id) ? 0 : getAttachments(it.id).length), 0);
+        const ok = window.confirm(`기간이 줄어 ${removed.length}일치 일정이 삭제됩니다.${lostFiles ? `\n첨부 파일 ${lostFiles}개도 함께 삭제됩니다.` : ''}\n계속할까요?`);
+        if (!ok) return false;
+      }
+
+      const parsed = parsePeriodTitle(rawTitle);
+      const base = parsed ? parsed.base : rawTitle;
+      const total = getDaysBetween(newStart, newEnd) + 1;
+      const form = readFormContent();
+      const edited = [];
+      const added = [];
+      const finalItems = slots.map(({ date, item }) => {
+        const pick = key => (!item || form[key] !== editBaseline[key] ? form[key] : item[key]);
+        const next = {
+          id: item ? String(item.id) : createUniqueId(),
+          title: total > 1 ? `${base} (${getDaysBetween(newStart, date) + 1}/${total})` : base,
+          date,
+          member: pick('member'),
+          memo: pick('memo'),
+          time: pick('time'),
+          isAnniversary: 'FALSE'
+        };
+        const before = item ? findKnownScheduleById(item.id) : null;
+        if (!before) added.push(next);
+        else if (['title', 'date', 'member', 'memo', 'time'].some(k => String(before[k] || '') !== String(next[k] || ''))) edited.push(next);
+        return next;
+      });
+
+      const uploadId = finalItems.some(it => it.id === currentEditScheduleId) ? currentEditScheduleId : finalItems[0].id;
+      const openedNow = finalItems.find(it => it.id === String(currentOpenedId));
+
+      edited.forEach(it => {
+        updateMemoriesAfterEdit(it);
+        if (searchResultMapById.has(it.id)) searchResultMapById.set(it.id, it);
+        const idx = currentSearchResults.findIndex(x => String(x.id) === it.id);
+        if (idx !== -1) currentSearchResults[idx] = it;
+      });
+      upsertLoadedSchedules([...edited, ...added]);
+      removed.forEach(it => {
+        removeLoadedScheduleById(it.id);
+        removeAttachmentLocally(a => a.scheduleId === String(it.id));
+      });
+      invalidateSearchCache();
+      selectSavedDate(openedNow ? openedNow.date : newStart);
+      closeScheduleModal();
+      if (currentTab === 'search' && hasExecutedSearchQuery) performFamilySearch();
+      else renderAllActiveViews(false);
+
+      syncMutationOrQueue(
+        [
+          ...edited.map(it => ({ action: 'edit', ...it })),
+          ...added.map(it => ({ action: 'add', ...it })),
+          ...removed.map(it => ({ action: 'delete', id: String(it.id) }))
+        ],
+        total > 1 ? `${total}일 기간 일정이 수정되었습니다.` : '일정이 수정되었습니다.',
+        '인터넷이 연결되면 자동으로 저장됩니다.'
+      ).then(() => queueUploads(uploadId, newFiles));
+      return true;
+    }
+
     function openEditScheduleModal(id, viewDateStr = '') {
-      requireAuth(() => {
-        const target = findKnownScheduleById(id);
+      requireAuth(async () => {
+        let target = findKnownScheduleById(id);
         if (!target) return;
 
+        let group = findPeriodGroup(target);
+        if (group && group.unknown && !isOfflineMode) {
+          // 검색으로 찾은 먼 날짜 등: 같은 기간의 나머지 날을 먼저 받아옴
+          showToast('기간 일정을 확인하는 중입니다…');
+          const range = getPeriodRange(target);
+          await ensureDateRangeLoaded(range.start, range.end);
+          target = findKnownScheduleById(id);
+          if (!target || !isUnlocked) return;
+          group = findPeriodGroup(target);
+        }
+
+        resetEditGroup();
+        editGroup = group;
+        currentOpenedId = String(target.id);
         currentEditScheduleId = String(target.id);
         currentEditViewDate = viewDateStr;
         document.getElementById('scheduleModalTitle').innerText = '가족 일정 수정';
@@ -4959,6 +5180,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         document.getElementById('editCopyBar')?.classList.remove('hidden');
 
         populateScheduleForm(target);
+        editBaseline = readFormContent();
+        if (group && !group.unknown) setEditScope('all');
+        else if (group) showToast('나머지 날짜를 확인하지 못해 이 날만 수정할 수 있습니다.', true);
         setModalVisible('scheduleModal', true);
       });
     }
@@ -4966,6 +5190,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function closeScheduleModal() {
       setModalVisible('scheduleModal', false);
       currentEditScheduleId = null;
+      resetEditGroup();
       formNewFiles = [];
     }
 
@@ -4973,6 +5198,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const target = findKnownScheduleById(id);
       if (!target) return;
       currentEditScheduleId = null;
+      resetEditGroup();
       document.getElementById('scheduleModalTitle').innerText = '일정 복사 등록';
       setScheduleSubmitButtonsState(
         '<i class="fa-solid fa-check"></i><span>복사 저장</span>',
@@ -5053,6 +5279,29 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           return;
         }
 
+        const isPeriodForm = Boolean(endDateStr) && repeatType === 'FALSE' && !document.getElementById('formEndDateBox').classList.contains('hidden');
+        if (isPeriodForm) {
+          const periodDays = getDaysBetween(startDateStr, endDateStr) + 1;
+          if (periodDays < 1) {
+            showToast('종료 날짜가 시작 날짜보다 빠릅니다.', true);
+            return;
+          }
+          if (periodDays > MAX_PERIOD_DAYS) {
+            showToast(`기간 일정은 최대 ${MAX_PERIOD_DAYS}일까지 가능합니다. (현재 ${periodDays}일)`, true);
+            return;
+          }
+        }
+
+        const isGroupEdit = Boolean(currentEditScheduleId && editGroup && editScope === 'all');
+        if (currentEditScheduleId && (isGroupEdit || (isPeriodForm && endDateStr > startDateStr))) {
+          const files = takeFormNewFiles();
+          const source = isGroupEdit ? editGroup.items : [findKnownScheduleById(currentEditScheduleId)];
+          const oldStart = isGroupEdit ? editGroup.start : source[0].date;
+          const oldEnd = isGroupEdit ? editGroup.end : source[0].date;
+          if (!savePeriodEdit(source, oldStart, oldEnd, startDateStr, endDateStr || startDateStr, title, files)) formNewFiles = files;
+          return;
+        }
+
         const newFiles = takeFormNewFiles();
 
         if (currentEditScheduleId) {
@@ -5091,17 +5340,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         }
 
         const datesToCreate = [startDateStr];
-        if (endDateStr && repeatType === 'FALSE') {
-          const periodDays = Math.round((parseLocalDateStr(endDateStr) - parseLocalDateStr(startDateStr)) / 86400000) + 1;
-          if (periodDays < 1) {
-            showToast('종료 날짜가 시작 날짜보다 빠릅니다.', true);
-            return;
-          }
-          if (periodDays > MAX_PERIOD_DAYS) {
-            showToast(`기간 일정은 최대 ${MAX_PERIOD_DAYS}일까지 가능합니다. (현재 ${periodDays}일)`, true);
-            return;
-          }
-        }
         if (endDateStr && endDateStr > startDateStr && repeatType === 'FALSE') {
           const sObj = parseLocalDateStr(startDateStr);
           const eObj = parseLocalDateStr(endDateStr);
@@ -5833,7 +6071,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const box = document.getElementById('formAttachList');
       if (!box) return;
       const docMark = name => escapeHtml(getFileExt(name).toUpperCase().slice(0, 4) || '파일');
-      const saved = currentEditScheduleId ? getAttachments(currentEditScheduleId) : [];
+      const savedIds = editGroup && editScope === 'all' ? editGroup.items.map(it => it.id) : [currentEditScheduleId];
+      const saved = currentEditScheduleId ? savedIds.flatMap(id => getAttachments(id)) : [];
       const rows = saved.map(a => `
         <div class="att-row">
           <span class="att-thumb">${isPhotoAttachment(a) ? thumbImgHtml(a.id) : docMark(a.name)}</span>
