@@ -1027,6 +1027,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               <span class="fx-label">탭</span>
             </div>
           </div>
+          <button type="button" onclick="document.getElementById('iconFileInput').click()" class="fx-btn" style="width:100%;margin-top:12px">그림 바꾸기</button>
           <div id="iconAdjustBox" style="margin-top:10px">
             <label class="fx-label" for="iconZoom">크기 조절 (그림을 끌면 위치가 바뀝니다)</label>
             <input type="range" id="iconZoom" min="70" max="250" value="100" oninput="setIconZoom(this.value)" style="width:100%;accent-color:#4f46e5">
@@ -1041,7 +1042,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <option value="chuseok">추석 무렵 (음력 자동)</option>
             <option value="once">이번 한 번만</option>
           </select>
-          <div id="iconDateRow" class="fx-hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+          <div id="iconDateRow" class="fx-hidden" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px">
             <div><label class="fx-label" for="iconStart">시작일</label><input type="date" id="iconStart" onchange="syncIconPeriodUi()" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 text-xs"></div>
             <div><label class="fx-label" for="iconEnd">종료일</label><input type="date" id="iconEnd" onchange="syncIconPeriodUi()" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 text-xs"></div>
           </div>
@@ -6341,10 +6342,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <p class="fx-label" style="line-height:1.4">${describeIconPeriod(icon)}</p>
           </div>
           ${active && active.id === icon.id ? '<span class="icon-now">사용 중</span>' : ''}
+          ${icon.type === 'once' && icon.end < formatDate(new Date()) ? '<span class="fx-label">기간 지남</span>' : ''}
+          <button type="button" class="att-x" style="color:#818cf8" onclick="editSavedIcon('${icon.id}')" aria-label="아이콘 수정"><i class="fa-solid fa-pen text-[11px]"></i></button>
           ${icon.builtin
             ? '<button type="button" class="fx-btn" onclick="setXmasIconOff(true)">끄기</button>'
-            : `<button type="button" class="att-x" style="color:#818cf8" onclick="editSavedIcon('${icon.id}')" aria-label="아이콘 수정"><i class="fa-solid fa-pen text-[11px]"></i></button>
-               <button type="button" class="att-x" onclick="deleteSavedIcon('${icon.id}')" aria-label="아이콘 삭제"><i class="fa-solid fa-trash-can text-[11px]"></i></button>`}
+            : `<button type="button" class="att-x" onclick="deleteSavedIcon('${icon.id}')" aria-label="아이콘 삭제"><i class="fa-solid fa-trash-can text-[11px]"></i></button>`}
         </div>`);
       rows.unshift(`
         <div class="fx-box att-row" style="padding:7px 9px;margin-bottom:6px">
@@ -6385,8 +6387,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     function deleteSavedIcon(id) {
-      if (!window.confirm('이 아이콘을 삭제할까요? 가족 모두의 앱에서 사라집니다.')) return;
-      runIconRequest({ action: 'deleteIcon', id }, '아이콘을 삭제했습니다.');
+      if (!window.confirm(id === XMAS_ICON_ID
+        ? '바꾼 내용을 지우고 처음 크리스마스 아이콘으로 되돌릴까요?'
+        : '이 아이콘을 삭제할까요? 가족 모두의 앱에서 사라집니다.')) return;
+      runIconRequest({ action: 'deleteIcon', id }, id === XMAS_ICON_ID ? '처음 아이콘으로 되돌렸습니다.' : '아이콘을 삭제했습니다.');
     }
 
     // ---------- 아이콘 편집 ----------
@@ -6395,7 +6399,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       input.value = '';
       if (!file) return;
       try {
+        const editing = iconEdit;
         const { img } = await loadImageFromBlob(file);
+        if (editing) {
+          if (iconEdit === editing) replaceIconImage(img);
+          return;
+        }
         openIconEditor({ id: `icon_${createUniqueId()}`, name: '', type: 'always', start: '', end: '' }, img, true);
       } catch (e) {
         showToast(e.message, true);
@@ -6403,28 +6412,44 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     function editSavedIcon(id) {
-      const icon = serverIcons.find(i => i.id === id);
+      const icon = getAllIcons().find(i => i.id === id);
       if (!icon) return;
       const img = new Image();
       img.onload = () => openIconEditor(icon, img, false);
       img.src = icon.image;
     }
 
-    function openIconEditor(icon, img, isNew) {
-      iconEdit = { id: icon.id, img, zoom: 1, dx: 0, dy: 0, bg: '#1c2130', keepImage: isNew ? '' : icon.image };
+    // 여백은 그림 모서리 색으로 채움 (투명하면 남색)
+    function getIconEdgeColor(img) {
       const probe = document.createElement('canvas');
       probe.width = probe.height = 1;
       const pctx = probe.getContext('2d', { willReadFrequently: true });
       pctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
       const [r, g, b, a] = pctx.getImageData(0, 0, 1, 1).data;
-      if (a === 255) iconEdit.bg = `rgb(${r},${g},${b})`; // 여백은 그림 모서리 색으로 채움
+      return a === 255 ? `rgb(${r},${g},${b})` : '#1c2130';
+    }
+
+    // 저장된 작은 그림은 크기 조절을 숨기고, 새 그림을 골랐을 때만 보여줌
+    function syncIconAdjustUi() {
+      ['iconAdjustBox', 'iconExportBox'].forEach(id =>
+        document.getElementById(id).classList.toggle('fx-hidden', Boolean(iconEdit.keepImage)));
+      document.getElementById('iconZoom').value = 100;
+    }
+
+    // 이름과 기간은 그대로 두고 그림만 교체 (저장을 눌러야 반영)
+    function replaceIconImage(img) {
+      Object.assign(iconEdit, { img, zoom: 1, dx: 0, dy: 0, bg: getIconEdgeColor(img), keepImage: '' });
+      syncIconAdjustUi();
+      drawIconPreviews();
+    }
+
+    function openIconEditor(icon, img, isNew) {
+      iconEdit = { id: icon.id, img, zoom: 1, dx: 0, dy: 0, bg: getIconEdgeColor(img), keepImage: isNew ? '' : icon.image };
 
       document.getElementById('iconModalTitle').innerText = isNew ? '새 아이콘' : '아이콘 수정';
       document.getElementById('iconListView').classList.add('fx-hidden');
       document.getElementById('iconEditView').classList.remove('fx-hidden');
-      // 저장된 아이콘은 작은 그림만 있으므로 이름·기간만 수정
-      ['iconAdjustBox', 'iconExportBox'].forEach(id => document.getElementById(id).classList.toggle('fx-hidden', !isNew));
-      document.getElementById('iconZoom').value = 100;
+      syncIconAdjustUi();
       document.getElementById('iconName').value = icon.name || '';
       document.getElementById('iconType').value = icon.type;
       document.getElementById('iconStart').value = icon.start || '';
@@ -6504,7 +6529,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const needsDates = form.type === 'yearly' || form.type === 'once';
       document.getElementById('iconDateRow').classList.toggle('fx-hidden', !needsDates);
       let hint = '';
-      if (form.type === 'yearly') hint = '연도는 무시하고 매년 같은 날짜에 나옵니다. ';
+      if (form.type === 'yearly') hint = '연도는 무시하고 매년 같은 날짜에 나옵니다. 해마다 그림만 바꿔 쓸 수도 있습니다. ';
       if (!needsDates || (form.start && form.end)) hint += describeIconPeriod(form);
       document.getElementById('iconPeriodHint').innerText = hint;
     }
