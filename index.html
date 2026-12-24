@@ -634,8 +634,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     <!-- 백그라운드 배치 로딩 중단 시 기존 화면을 유지하며 실패 지점부터 재개하는 안내 바 -->
     <div id="bgLoadErrorBanner" class="hidden shrink-0 mb-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-      <span class="font-semibold text-stone-700 truncate">일부 일정을 아직 불러오지 못했습니다.</span>
-      <button type="button" onclick="resumeBackgroundLoading()" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 transition">이어서 불러오기</button>
+      <span id="bgLoadErrorText" class="font-semibold text-stone-700">일부 일정을 아직 불러오지 못했습니다.</span>
+      <button type="button" id="bgLoadErrorBtn" onclick="retryFailedLoading()" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 transition whitespace-nowrap">다시 불러오기</button>
     </div>
 
     <!-- ==================== 1. 주간 뷰 ==================== -->
@@ -973,8 +973,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         <div class="flex items-center gap-1.5">
           <div class="flex bg-stone-100 p-0.5 rounded-xl border border-stone-200/80">
-            <button type="button" id="statsModeMonthBtn" onclick="setStatsMode('month')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">월간</button>
-            <button type="button" id="statsModeYearBtn" onclick="setStatsMode('year')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition">연간</button>
+            <button type="button" id="statsModeMonthBtn" onclick="setStatsMode('month')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition whitespace-nowrap">월간</button>
+            <button type="button" id="statsModeYearBtn" onclick="setStatsMode('year')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition whitespace-nowrap">연간</button>
           </div>
           <button type="button" onclick="closeStatsModal()" class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition">
             <i class="fa-solid fa-xmark text-sm"></i>
@@ -1723,7 +1723,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         if (currentTab === 'week') updateWeekScrollSpacer();
       });
 
+      setInterval(checkForRemoteChanges, 60000);
+      document.addEventListener('pointerdown', () => {
+        // 저장된 일정을 먼저 보여준 뒤에는, 사용자가 만지기 시작하면 자동으로 '오늘'로 옮기지 않음
+        if (isUnlocked && schedules.length > 0) isInitialBootWeekAligned = true;
+      }, { passive: true, capture: true });
+
       setInterval(() => {
+        handleDayChange();
         applyActiveIcon();
         if (isUnlocked && (currentTab === 'week' || currentTab === 'month')) {
           renderAllActiveViews(false);
@@ -1907,6 +1914,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       scheduleMapById.clear();
       schedules = [];
       loadedDateRanges = [];
+      failedRangeKeys.clear();
+      knownChangeRev = null;
       inflightRangePromises.clear();
       searchQueryCache.clear();
       searchResultMapById.clear();
@@ -2476,6 +2485,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     // 음력 30일 기념일: 그 달이 29일까지만 있는 해에는 29일에 표시
 
+    function isLeapYear(year) {
+      return new Date(year, 1, 29).getMonth() === 1;
+    }
+
+    function getSolarAnniversaryDateInYear(year, md) {
+      return `${year}-${md === '02-29' && !isLeapYear(year) ? '02-28' : md}`;
+    }
+
     // 달력에 표시하는 규칙과 똑같이, 그 음력 날짜에 해당하는 양력 날짜인지 확인
     function isLunarAnniversaryOn(dateStr, lunarM, lunarD) {
       const l = solarStrToLunar(dateStr);
@@ -2685,8 +2702,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const directList = scheduleIndexByDate[ds];
       if (directList) matched.push(...directList);
 
+      // 등록한 날짜(태어난 해 등)보다 앞선 날에는 표시하지 않음
+      const hasStarted = item => String(item.date).slice(0, 10) <= ds;
       const solarList = solarAnnivByMd[md];
-      if (solarList) matched.push(...solarList);
+      if (solarList) matched.push(...solarList.filter(hasStarted));
+      // 2월 29일 기념일: 29일이 없는 해에는 28일에 표시
+      if (md === '02-28' && !isLeapYear(parseInt(ds.slice(0, 4), 10)) && solarAnnivByMd['02-29']) {
+        matched.push(...solarAnnivByMd['02-29'].filter(hasStarted));
+      }
 
       if (lunarAnnivList.length > 0) {
         const targetLunar = solarStrToLunar(ds);
@@ -2694,7 +2717,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           const isShortMonthEnd = targetLunar.day === 29 && isLastDayOfLunarMonth(ds);
           for (const entry of lunarAnnivList) {
             const isSameDay = entry.day === targetLunar.day || (isShortMonthEnd && entry.day === 30);
-            if (entry.month === targetLunar.month && isSameDay) {
+            if (entry.month === targetLunar.month && isSameDay && hasStarted(entry.item)) {
               matched.push(entry.item);
             }
           }
@@ -2828,7 +2851,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         pendingSyncQueue = [];
       }
 
-      if (isOfflineMode && offlineFallbackSnapshot.length > 0) {
+      // 기기에 저장된 일정을 먼저 보여주고, 서버 응답이 오면 최신 내용으로 맞춤
+      if (offlineFallbackSnapshot.length > 0) {
         for (const item of offlineFallbackSnapshot) {
           if (item && item.id) scheduleMapById.set(String(item.id), item);
         }
@@ -3003,6 +3027,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const shouldShowOverlay = Boolean(
         isUnlocked &&
         !hasCompletedInitialLoad &&
+        schedules.length === 0 &&
         currentTab !== 'search' &&
         (dbLoadState === LOAD_STATE.INITIAL_LOADING || dbLoadState === LOAD_STATE.LOAD_ERROR)
       );
@@ -3021,8 +3046,34 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function updateBgRetryBannerUi() {
       const banner = document.getElementById('bgLoadErrorBanner');
       if (!banner) return;
-      const show = Boolean(isUnlocked && hasCompletedInitialLoad && bgFailedAtOffset !== null && currentTab !== 'search');
+      const isCalendarTab = isUnlocked && hasCompletedInitialLoad && currentTab !== 'search';
+      const isUnseen = isCalendarTab && isVisibleRangeUnavailable();
+      const show = Boolean(isCalendarTab && (isUnseen || (bgFailedAtOffset !== null && !isOfflineMode)));
       banner.classList.toggle('hidden', !show);
+      if (!show) return;
+      document.getElementById('bgLoadErrorText').innerText = !isUnseen
+        ? '일부 일정을 아직 불러오지 못했습니다.'
+        : (isOfflineMode ? '인터넷이 끊겨 이 기간의 일정은 볼 수 없습니다.' : '이 기간의 일정을 불러오지 못했습니다.');
+      document.getElementById('bgLoadErrorBtn').classList.toggle('hidden', isOfflineMode);
+    }
+
+    // 지금 보는 주·달의 일정을 받지 못해 '일정이 없는 것처럼' 보이는 상태인지 확인
+    let failedRangeKeys = new Set();
+    function isVisibleRangeUnavailable() {
+      const win = getActiveVisibleDateWindow();
+      if (isDateRangeLoaded(win.start, win.end)) return false;
+      if (!isOfflineMode) return failedRangeKeys.has(`${win.start}..${win.end}`);
+      // 인터넷이 없을 때는 기기에 저장해 둔 기간(45일 전 ~ 90일 뒤)만 볼 수 있음
+      const todayStr = formatDate(new Date());
+      return win.end < shiftLocalDateStr(todayStr, -45) || win.start > shiftLocalDateStr(todayStr, 90);
+    }
+
+    function retryFailedLoading() {
+      const isUnseen = isVisibleRangeUnavailable();
+      failedRangeKeys.clear();
+      if (bgFailedAtOffset !== null) resumeBackgroundLoading();
+      else if (isUnseen) ensureVisibleViewRangeLoaded();
+      updateBgRetryBannerUi();
     }
 
     function setDbLoadState(nextState, errMsg = '') {
@@ -3221,6 +3272,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             requestSeq
           );
           if (requestGeneration === syncGeneration) markDateRangeLoaded(startStr, endStr);
+          failedRangeKeys.delete(key);
           if (changed.length > 0 || removed > 0) {
             renderCalendarPreservingScroll();
             const statsModal = document.getElementById('familyStatsModal');
@@ -3228,9 +3280,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               renderFamilyStats();
             }
           }
+          return true;
         } catch (e) {
+          failedRangeKeys.add(key);
+          return false;
         } finally {
           inflightRangePromises.delete(key);
+          updateBgRetryBannerUi();
         }
       })();
 
@@ -3239,10 +3295,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     function ensureVisibleViewRangeLoaded() {
-      if (!isUnlocked || !sessionToken || !hasCompletedInitialLoad || isOfflineMode) return;
+      if (!isUnlocked || !sessionToken || !hasCompletedInitialLoad) return;
       if (currentTab !== 'week' && currentTab !== 'month') return;
       const win = getActiveVisibleDateWindow();
       ensureDateRangeLoaded(win.start, win.end);
+      updateBgRetryBannerUi();
     }
 
     function ensureStatsPeriodLoaded() {
@@ -3251,7 +3308,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const m = statsCursorDate.getMonth();
       const startStr = statsMode === 'month' ? formatDate(new Date(y, m, 1)) : `${y}-01-01`;
       const endStr = statsMode === 'month' ? formatDate(new Date(y, m + 1, 0)) : `${y}-12-31`;
-      ensureDateRangeLoaded(startStr, endStr);
+      ensureDateRangeLoaded(startStr, endStr).then(ok => {
+        if (ok === false) showToast('일부 일정을 불러오지 못해 통계가 실제보다 적을 수 있습니다.', true);
+      });
     }
 
     async function startBackgroundBatchLoading(startOffset = 0) {
@@ -3363,8 +3422,52 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return syncFollowUp;
     }
 
+    // 켜 둔 사이 날짜가 바뀌면, '오늘'을 보고 있던 화면만 새 날짜로 옮김 (다른 주·달을 보고 있었다면 그대로 둠)
+    let knownTodayStr = formatDate(new Date());
+    function handleDayChange() {
+      const todayStr = formatDate(new Date());
+      if (todayStr === knownTodayStr) return;
+      const oldToday = parseLocalDateStr(knownTodayStr);
+      const today = parseLocalDateStr(todayStr);
+      const weekStart = d => formatDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+      knownTodayStr = todayStr;
+
+      const wasThisWeek = weekStart(weekCursorDate) === weekStart(oldToday);
+      const wasThisMonth = monthCursorDate.getFullYear() === oldToday.getFullYear() && monthCursorDate.getMonth() === oldToday.getMonth();
+      if (wasThisWeek) weekCursorDate = new Date(today);
+      if (selectedDateStr === formatDate(oldToday)) {
+        selectedDateStr = todayStr;
+        if (wasThisMonth) monthCursorDate = new Date(today.getFullYear(), today.getMonth(), 1);
+      }
+      memoriesByDate.clear();
+      if (!isUnlocked) return;
+      renderAllActiveViews(currentTab === 'week' && wasThisWeek, true);
+      if (sessionToken && !isOfflineMode) syncFromFamilySheet(false).catch(() => {});
+    }
+
+    // 화면을 켜 둔 동안 1분마다 바뀐 내용이 있는지만 확인하고, 있을 때만 새로 받아옴
+    let knownChangeRev = null;
+    let isCheckingRev = false;
+    async function checkForRemoteChanges() {
+      if (isCheckingRev || syncInFlight || knownChangeRev === null || document.visibilityState !== 'visible') return;
+      if (!isUnlocked || !sessionToken || !hasCompletedInitialLoad || isOfflineMode || pendingSyncQueue.length > 0) return;
+      isCheckingRev = true;
+      try {
+        const res = await requestDbEndpoint({ action: 'checkRev' }, 15000);
+        if (isServerAuthRejected(res)) {
+          handleReauthRequired(res.message || '', true);
+          return;
+        }
+        if (res.changeRev !== undefined && String(res.changeRev) !== knownChangeRev) await syncFromFamilySheet(false);
+      } catch (e) {
+      } finally {
+        isCheckingRev = false;
+      }
+    }
+
     // 앱으로 돌아왔을 때 다른 가족이 바꾼 내용을 자동으로 받아옴 (15초 이내 재진입은 생략)
     function refreshOnResume() {
+      handleDayChange();
       if (!isUnlocked || !sessionToken) return;
       if (Date.now() - lastSyncStartedAt < 15000) return;
       syncFromFamilySheet(false).catch(() => {});
@@ -3386,6 +3489,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       syncGeneration++;
       bgLoadRunId++;
       loadedDateRanges = [];
+      failedRangeKeys.clear();
       invalidateSearchCache();
 
       if (!hasCompletedInitialLoad) {
@@ -3462,6 +3566,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         applyServerSessionResponse(raw);
         applyExtraHolidaysFromServer(raw && raw.extraHolidays);
+        knownChangeRev = raw && raw.changeRev !== undefined ? String(raw.changeRev) : null;
         applyAttachmentsFromServer(raw && raw.attachments, attachSeq);
         refreshIconsIfChanged(raw ? raw.iconsRev : undefined);
         memoriesByDate.clear();
@@ -3544,6 +3649,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       updateInitialCenterLoaderUi();
       updateBgRetryBannerUi();
 
+      if (tab === 'month') alignSelectedDateToMonth();
       if (tab === 'week') {
         const shouldInstant = !isInitialBootWeekAligned;
         renderWeekView(true, shouldInstant);
@@ -3554,6 +3660,23 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       } else if (tab === 'search') {
         renderSearchStateUi();
       }
+    }
+
+    // 달력에 보이는 달과 아래 상세 날짜가 다르면 맞춤: 주간에서 보던 날 → 오늘 → 1일 순서
+    function alignSelectedDateToMonth() {
+      const prefix = formatDate(monthCursorDate).slice(0, 7);
+      if (String(selectedDateStr).startsWith(prefix)) return;
+      const candidates = [formatDate(weekCursorDate), formatDate(new Date())];
+      selectedDateStr = candidates.find(ds => ds.startsWith(prefix)) || `${prefix}-01`;
+    }
+
+    // 저장한 일정의 날짜를 선택. 월간에서는 그 달로 함께 이동
+    function selectSavedDate(dateStr) {
+      selectedDateStr = dateStr;
+      if (currentTab !== 'month') return;
+      const d = parseLocalDateStr(dateStr);
+      monthCursorDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      ensureVisibleViewRangeLoaded();
     }
 
     function setMemberFilter(member) {
@@ -4527,6 +4650,16 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return [...dates];
     }
 
+    // 수정한 일정만 고치고 나머지 'N년 전 오늘'은 그대로 둠
+    function updateMemoriesAfterEdit(updated) {
+      memoriesByDate.forEach((items, date) => {
+        memoriesByDate.set(date, items.flatMap(it => {
+          if (String(it.id) !== String(updated.id)) return [it];
+          return it.date === updated.date && !isRecurringAnniversaryItem(updated) ? [updated] : [];
+        }));
+      });
+    }
+
     function storeMemories(dateStr, rows) {
       memoriesByDate.set(dateStr, rows.map((row, i) => normalizeScheduleItem(row, i)));
     }
@@ -4911,7 +5044,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const repeatType = document.getElementById('formRepeatType').value || 'FALSE';
         const memoStr = document.getElementById('formMemo').value.trim();
 
-        if (!title || !startDateStr) return;
+        if (!title || !startDateStr) {
+          showToast(title ? '날짜를 골라 주세요.' : '일정 제목을 입력해 주세요.', true);
+          document.getElementById(title ? 'formDate' : 'formTitle').focus();
+          return;
+        }
 
         const newFiles = takeFormNewFiles();
 
@@ -4925,8 +5062,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             time: timeStr,
             isAnniversary: repeatType
           };
+          const previous = findKnownScheduleById(currentEditScheduleId);
           scheduleMapById.set(String(currentEditScheduleId), updated);
-          memoriesByDate.clear();
+          updateMemoriesAfterEdit(updated);
           if (searchResultMapById.has(String(currentEditScheduleId))) {
             searchResultMapById.set(String(currentEditScheduleId), updated);
           }
@@ -4934,7 +5072,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           if (sIdx !== -1) currentSearchResults[sIdx] = updated;
           saveLocalSchedules();
           invalidateSearchCache();
-          selectedDateStr = startDateStr;
+          const isSameAnniversary = repeatType !== 'FALSE' && previous && previous.date === startDateStr && isValidDateStr(currentEditViewDate);
+          if (repeatType === 'FALSE') selectSavedDate(startDateStr);
+          else selectSavedDate(isSameAnniversary ? currentEditViewDate : getAnniversaryInfo(updated).nextSolar);
           closeScheduleModal();
           renderAllActiveViews(false);
 
@@ -4982,7 +5122,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         upsertLoadedSchedules(createdItems);
         invalidateSearchCache();
-        selectedDateStr = startDateStr;
+        selectSavedDate(repeatType === 'FALSE' ? startDateStr : getAnniversaryInfo(createdItems[0]).nextSolar);
         closeScheduleModal();
         if (currentTab === 'search' && hasExecutedSearchQuery) performFamilySearch();
         else renderAllActiveViews(false);
@@ -5059,11 +5199,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     // 반복 기념일의 표시 날짜와 오늘 이후 가장 가까운 양력 날짜
     function getAnniversaryInfo(item) {
       const todayStr = formatDate(new Date());
-      const curYear = parseInt(todayStr.slice(0, 4), 10);
+      const itemDate = String(item.date || '').slice(0, 10);
+      const fromStr = isValidDateStr(itemDate) && itemDate > todayStr ? itemDate : todayStr;
+      const fromYear = parseInt(fromStr.slice(0, 4), 10);
       const lunar = String(item.isAnniversary).toUpperCase() === 'LUNAR' ? solarStrToLunar(item.date) : null;
 
       if (lunar) {
-        const nextSolar = findNextLunarAnniversary(todayStr, lunar.month, lunar.day);
+        const nextSolar = findNextLunarAnniversary(fromStr, lunar.month, lunar.day);
         return {
           isLunar: true,
           shortDate: `${lunar.isLeap ? '윤' : ''}${formatMonthDay(lunar.month, lunar.day)}`,
@@ -5072,11 +5214,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
 
       const md = String(item.date || '').slice(5, 10);
-      const thisYear = `${curYear}-${md}`;
+      const thisYear = getSolarAnniversaryDateInYear(fromYear, md);
       return {
         isLunar: false,
         shortDate: formatMonthDay(Number(md.slice(0, 2)), Number(md.slice(3, 5))),
-        nextSolar: thisYear >= todayStr ? thisYear : `${curYear + 1}-${md}`
+        nextSolar: thisYear >= fromStr ? thisYear : getSolarAnniversaryDateInYear(fromYear + 1, md)
       };
     }
 
@@ -5171,11 +5313,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const yBtn = document.getElementById('statsModeYearBtn');
       if (mBtn && yBtn) {
         mBtn.className = mode === 'month'
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition';
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition whitespace-nowrap';
         yBtn.className = mode === 'year'
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition';
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-stone-500 transition whitespace-nowrap';
       }
       renderFamilyStats();
       ensureStatsPeriodLoaded();
@@ -5217,12 +5359,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         if (anniv === 'SOLAR' || anniv === 'TRUE') {
           const md = String(item.date || '').slice(5, 10);
           if (md.length !== 5) return [];
-          if (md === '02-29' && new Date(year, 1, 29).getMonth() !== 1) return [];
-          return [`${year}-${md}`];
+          return [getSolarAnniversaryDateInYear(year, md)].filter(ds => ds >= item.date);
         }
         if (anniv === 'LUNAR') {
           const l = solarStrToLunar(item.date);
-          return l ? getLunarAnniversaryDatesInYear(year, l.month, l.day) : [];
+          return l ? getLunarAnniversaryDatesInYear(year, l.month, l.day).filter(ds => ds >= item.date) : [];
         }
         return [String(item.date || '').slice(0, 10)];
       };
