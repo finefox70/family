@@ -3442,9 +3442,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const isExpanded = expandedScheduleIds.has(sid);
       const isPast = timingMeta && timingMeta.pastIds && timingMeta.pastIds.has(sid);
       const isNext = timingMeta && timingMeta.nextId === sid;
-      const members = parseMemberList(item.member);
       const hasMemo = Boolean(item.memo && item.memo.trim());
-      const hasMulti = members.length > 1;
       const placeQuery = extractPlaceQuery(item.memo);
 
       const anniv = String(item.isAnniversary || 'FALSE').toUpperCase();
@@ -3464,9 +3462,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
       let expandedHtml = '';
       if (isExpanded) {
-        const multiBadgesHtml = hasMulti
-          ? `<div class="flex items-center gap-1 flex-wrap">${renderMemberBadgesHtml(item.member, true)}</div>`
-          : '';
         const memoHtml = hasMemo
           ? `<div class="text-xs text-stone-600 whitespace-pre-wrap break-words leading-relaxed">${linkifyText(item.memo)}</div>`
           : '';
@@ -3494,7 +3489,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         expandedHtml = `
           <div class="mt-1.5 pt-1.5 border-t border-stone-200/70 space-y-1.5">
-            ${multiBadgesHtml}
             ${memoHtml}
             ${mapHtml}
             ${copyBarHtml}
@@ -3506,7 +3500,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         <div onclick="toggleScheduleExpand('${sid}')" class="${rowClasses}">
           <div class="flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              ${renderMemberBadgesHtml(item.member, false)}
+              ${renderMemberBadgesHtml(item.member, true)}
               ${annivTag}
               ${isNext ? '<span class="next-pulse-badge text-[13px] leading-none shrink-0" role="img" aria-label="다음 일정" title="다음 일정">⏰</span>' : ''}
               ${item.time ? `<span class="schedule-time-label text-[10px] sm:text-[11px] font-bold shrink-0">${formatKoreanTime(item.time, true)}</span>` : ''}
@@ -3587,12 +3581,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (rangeEl) {
         const startYear = sunday.getFullYear();
         const endYear = saturday.getFullYear();
-        const endYearHtml = startYear === endYear ? '' : `<span class="hidden sm:inline">${endYear}.</span>`;
+        const startYearHtml = startYear === new Date().getFullYear() ? '' : `${startYear}.`;
+        const endYearHtml = startYear === endYear ? '' : `${endYear}.`;
         // 같은 달이면 뒷날짜는 일만 표시: 12.13 ~ 19
         const endText = sunday.getMonth() === saturday.getMonth()
           ? String(saturday.getDate())
           : formatMonthDay(saturday.getMonth() + 1, saturday.getDate());
-        rangeEl.innerHTML = `<span class="hidden sm:inline">${startYear}.</span>${formatMonthDay(sunday.getMonth() + 1, sunday.getDate())} ~ ${endYearHtml}${endText}`;
+        rangeEl.innerHTML = `${startYearHtml}${formatMonthDay(sunday.getMonth() + 1, sunday.getDate())} ~ ${endYearHtml}${endText}`;
       }
 
       const todayStr = formatDate(new Date());
@@ -4123,9 +4118,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       syncCalendarCollapseButtonUi();
 
       if (titleEl) {
-        // 휴대폰에서는 올해가 아닐 때만 연도 표시: 2027.3월
-        const phoneYear = year === new Date().getFullYear() ? '' : `<span class="sm:hidden">${year}.</span>`;
-        titleEl.innerHTML = `<span class="hidden sm:inline">${year}년 </span>${phoneYear}${month + 1}월`;
+        // 올해가 아닐 때만 연도 표시: PC는 2027년 3월, 휴대폰은 2027.3월
+        const isThisYear = year === new Date().getFullYear();
+        const pcYear = isThisYear ? '' : `<span class="hidden sm:inline">${year}년 </span>`;
+        const phoneYear = isThisYear ? '' : `<span class="sm:hidden">${year}.</span>`;
+        titleEl.innerHTML = `${pcYear}${phoneYear}${month + 1}월`;
       }
 
       const firstDay = new Date(year, month, 1).getDay();
