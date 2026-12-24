@@ -428,14 +428,89 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
   #monthTitle .sm\:hidden { display: none; }
 }
 </style>
+  <style>
+    /* ===== 앱 아이콘 · 첨부 파일 · 사진 모아보기 ===== */
+    .fx-ico { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .hdr-badge-photo { color: #0ea5e9; }
+    .hdr-badge-photo .fx-ico { font-size: 15px; }
+    .logo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .logo-gear { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: #4f46e5; color: #fff; font-size: 9px; box-shadow: 0 0 0 1.5px #fff; }
+    body.dark-mode .logo-gear { box-shadow: 0 0 0 1.5px #11151f; }
+    .fx-hidden { display: none !important; }
+
+    .fx-box { border: 1px solid #e7e5e4; background: #f7f5f0; border-radius: 14px; }
+    body.dark-mode .fx-box { border-color: #242b3d; background: #191f2c; }
+    .fx-label { font-size: 11px; font-weight: 700; color: #78716c; }
+    body.dark-mode .fx-label { color: #94a3b8; }
+    .fx-text { color: #292524; font-size: 12px; font-weight: 700; }
+    body.dark-mode .fx-text { color: #f1f5f9; }
+    .fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: 12px; font-weight: 700; border: 1px solid #d6d3d1; color: #57534e; background: transparent; white-space: nowrap; }
+    body.dark-mode .fx-btn { border-color: #2c354b; color: #cbd5e1; }
+    .fx-btn-main, body.dark-mode .fx-btn-main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .fx-btn-danger, body.dark-mode .fx-btn-danger { color: #f43f5e; }
+    .fx-btn:disabled { opacity: .5; }
+
+    .att-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; min-width: 0; }
+    .att-thumb { width: 38px; height: 38px; flex: none; border-radius: 9px; object-fit: cover; background: rgba(148, 163, 184, .22); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #6366f1; overflow: hidden; }
+    .att-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .att-x { width: 32px; height: 32px; flex: none; border-radius: 9px; color: #f43f5e; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .att-count { display: inline-flex; align-items: center; gap: 1px; flex: none; font-size: 10px; font-weight: 800; color: #0ea5e9; }
+    .att-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .att-photo { width: 64px; height: 64px; border-radius: 11px; overflow: hidden; background: rgba(148, 163, 184, .22); flex: none; }
+    .att-photo img, .gal-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .att-doc { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(14, 165, 233, .35); background: rgba(14, 165, 233, .1); color: #0284c7; font-size: 11px; font-weight: 700; min-width: 0; }
+    body.dark-mode .att-doc { color: #7dd3fc; }
+    .att-doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    @media (min-width: 640px) { .gal-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; } }
+    .gal-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: rgba(148, 163, 184, .22); }
+    .gal-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); color: #fff; font-size: 10px; font-weight: 700; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gal-month { font-size: 12px; font-weight: 800; padding: 10px 2px 6px; color: #57534e; }
+    .gal-month:first-child { padding-top: 0; }
+    body.dark-mode .gal-month { color: #cbd5e1; }
+    .fx-empty { padding: 40px 12px; text-align: center; font-size: 12px; line-height: 1.7; font-weight: 600; color: #94a3b8; }
+
+    #photoViewer { background: rgba(0, 0, 0, .94); color: #fff; }
+    .pv-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex: none; }
+    #photoViewer { padding-top: var(--safe-top); }
+    .pv-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .pv-stage img.is-thumb { width: min(92%, 420px); filter: blur(5px); opacity: .6; }
+    .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 9999px; background: rgba(0, 0, 0, .5); color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .pv-btn { min-height: 38px; padding: 0 14px; border-radius: 12px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .15); color: #fff; white-space: nowrap; }
+
+    .icon-canvas-wrap { width: 168px; height: 168px; border-radius: 34px; overflow: hidden; touch-action: none; cursor: grab; flex: none; background: rgba(148, 163, 184, .22); }
+    .icon-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    .icon-tile { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; flex: none; background: #1c2333; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .icon-now { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #4f46e5; color: #fff; flex: none; }
+    /* 사진 버튼이 늘어난 만큼 휴대폰 상단 줄을 좁혀 날짜 제목이 잘리지 않게 함 (눌리는 높이 44px는 그대로) */
+    @media (max-width: 639px) {
+      section > div:first-child button[title], section > div:first-child .rounded-full.w-6 { width: 30px; }
+      section > div:first-child > div:first-child > div { gap: 3px; }
+      section > div:first-child > div:first-child .rounded-full.h-6 { padding-left: 6px; padding-right: 6px; }
+    }
+    @media (max-width: 379px) {
+      section > div:first-child button[title], section > div:first-child .rounded-full.w-6 { width: 27px; }
+      section > div:first-child > div:first-child > div { gap: 2px; }
+      section > div:first-child > div:first-child .rounded-full.h-6 { padding-left: 4px; padding-right: 4px; }
+    }
+    #uploadBar { position: fixed; left: 12px; right: 12px; bottom: calc(74px + var(--safe-bottom)); z-index: 50; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: #1c1917; border: 1px solid #44403c; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .6); }
+    #uploadBar .up-msg { flex: 1; min-width: 0; line-height: 1.45; }
+  </style>
 </head>
 <body class="dark-mode h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="fxPhotos" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="3"/><path d="M17 21H6a3 3 0 0 1-3-3V7"/><path d="m8 15 4-4 3 3 2-2 3.5 3.5"/><circle cx="12" cy="7.5" r="1"/></symbol>
+    <symbol id="fxClip" viewBox="0 0 24 24"><path d="m20 11.5-8.3 8.2a5 5 0 0 1-7.1-7.1l8.5-8.4a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.3a1.7 1.7 0 0 1-2.4-2.4l7.7-7.6"/></symbol>
+  </svg>
 
   <!-- ==================== 상단 고정 헤더 ==================== -->
   <header id="mainHeader" class="relative shrink-0 bg-white border-b border-stone-200/80 z-30">
     <div class="max-w-5xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-2 min-w-0">
-        <button type="button" onclick="switchTab('week')" class="relative flex items-center gap-2 min-w-0 text-left group">
+        <button type="button" onclick="openIconModal()" title="앱 아이콘 바꾸기" class="relative flex items-center gap-2 min-w-0 text-left group">
           <div id="familyLogoBox" class="family-logo-box relative w-8 h-8 sm:w-10 sm:h-10 rounded-2xl border flex items-center justify-center shrink-0 group-hover:scale-105 transition">
             <svg id="familyCustomSvg" viewBox="0 0 64 64" class="w-7 h-7 sm:w-9 sm:h-9" aria-label="우리 가족">
               <g stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
@@ -498,6 +573,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
                 <path d="M41.0 44.3c.8.95 2.2.95 3.0 0" stroke="#e11d48" stroke-width="1.2" stroke-linecap="round" fill="none"/>
               </g>
             </svg>
+            <img id="familyCustomImg" class="logo-img fx-hidden" alt="우리 가족">
+            <span class="logo-gear" aria-hidden="true"><svg class="fx-ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
             <span id="syncDotMobile" class="sm:hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </div>
           <div class="min-w-0">
@@ -576,6 +653,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <button type="button" onclick="goToThisWeek()" class="px-2 sm:px-3.5 h-6 sm:h-8 rounded-full border border-stone-200 hover:bg-stone-100 text-[10px] sm:text-xs font-bold text-stone-600 transition shrink-0">오늘</button>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button type="button" onclick="openGalleryModal()" title="사진 모아보기" aria-label="사진 모아보기" class="hdr-badge-photo w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center transition"><svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#fxPhotos"/></svg></button>
             <button type="button" onclick="openAnniversaryModal()" title="생일·기념일 모아보기" class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-rose-500 transition">
               <i class="fa-solid fa-cake-candles text-xs sm:text-sm"></i>
             </button>
@@ -615,6 +693,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <button type="button" id="toggleCalCollapseBtn" onclick="toggleCalendarCollapse()" title="달력 펼치기" class="lg:hidden w-7 h-7 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-600 transition">
               <i id="toggleCalCollapseIcon" class="fa-solid fa-up-right-and-down-left-from-center text-[11px]"></i>
             </button>
+            <button type="button" onclick="openGalleryModal()" title="사진 모아보기" aria-label="사진 모아보기" class="hdr-badge-photo w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center transition"><svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#fxPhotos"/></svg></button>
             <button type="button" onclick="openAnniversaryModal()" title="생일·기념일 모아보기" class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-rose-500 transition">
               <i class="fa-solid fa-cake-candles text-xs sm:text-sm"></i>
             </button>
@@ -671,6 +750,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         <div class="flex items-center justify-between gap-1.5">
           <h2 class="text-sm sm:text-base font-extrabold text-stone-900 px-0.5">가족 일정 검색</h2>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button type="button" onclick="openGalleryModal()" title="사진 모아보기" aria-label="사진 모아보기" class="hdr-badge-photo w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center transition"><svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#fxPhotos"/></svg></button>
             <button type="button" onclick="openAnniversaryModal()" title="생일·기념일 모아보기" class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-rose-500 transition">
               <i class="fa-solid fa-cake-candles text-xs sm:text-sm"></i>
             </button>
@@ -792,11 +872,20 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           <textarea id="formMemo" maxlength="2000" rows="2" placeholder="장소 · 내용 등 (예: @이태리양조장)" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
         </div>
 
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <button type="button" onclick="openFormFilePicker()" class="fx-btn"><svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#fxClip"/></svg>파일 첨부</button>
+            <span class="fx-label" style="text-align:right;line-height:1.4">사진·PDF·한글·엑셀·워드 <span id="formAttachHint">0/5</span><br>기간 일정은 첫날에 붙습니다</span>
+          </div>
+          <div id="formAttachList" class="fx-box fx-hidden" style="margin-top:6px"></div>
+          <input type="file" id="formFileInput" multiple accept="image/*,.pdf,.hwp,.hwpx,.xls,.xlsx,.doc,.docx" onchange="handleFormFilesSelected(this)" class="fx-hidden">
+        </div>
+
         <div id="editCopyBar" class="hidden flex items-center gap-1.5 pt-0.5">
           <button type="button" onclick="copyScheduleAsTemplate(currentEditScheduleId)" class="px-2.5 py-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 text-[11px] font-bold transition inline-flex items-center gap-1">
             <i class="fa-regular fa-copy text-[10px]"></i><span>일정 복사</span>
           </button>
-          <button type="button" onclick="copyScheduleToNextWeek(currentEditScheduleId)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[11px] font-bold transition inline-flex items-center gap-1">
+          <button type="button" onclick="copyScheduleToNextWeek(currentEditScheduleId, currentEditViewDate)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[11px] font-bold transition inline-flex items-center gap-1">
             <i class="fa-solid fa-forward text-[10px]"></i><span>다음 주 복사</span>
           </button>
         </div>
@@ -896,6 +985,108 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     </div>
   </div>
 
+  <!-- ==================== 모달 6: 사진 모아보기 ==================== -->
+  <div id="galleryModal" onclick="if(event.target === this) closeGalleryModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xl w-full max-w-lg max-h-[86dvh] flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="hdr-badge-photo"><svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#fxPhotos"/></svg></span>
+          <h3 class="text-sm sm:text-base font-extrabold text-stone-900">우리 가족 사진</h3>
+          <span id="galleryCount" class="fx-label"></span>
+        </div>
+        <button type="button" onclick="closeGalleryModal()" aria-label="닫기" class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div id="galleryBody" onscroll="handleGalleryScroll(this)" class="p-2.5 sm:p-3.5 overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 7: 앱 아이콘 설정 ==================== -->
+  <div id="iconModal" onclick="if(event.target === this) closeIconModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xl w-full max-w-md max-h-[86dvh] flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <h3 id="iconModalTitle" class="text-sm sm:text-base font-extrabold text-stone-900">앱 아이콘</h3>
+        <button type="button" onclick="closeIconModal()" aria-label="닫기" class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto custom-scrollbar" style="padding:14px">
+        <div id="iconListView">
+          <div id="iconListBody"></div>
+          <button type="button" onclick="document.getElementById('iconFileInput').click()" class="fx-btn fx-btn-main" style="width:100%;margin-top:10px">＋ 새 아이콘 추가</button>
+          <p class="fx-label" style="margin-top:10px;line-height:1.6">가족 모두의 앱 왼쪽 위 그림, 로그인 창, 브라우저 탭 그림이 바뀝니다. 휴대폰 홈 화면 아이콘은 바뀌지 않습니다.</p>
+        </div>
+        <div id="iconEditView" class="fx-hidden">
+          <div style="display:flex;gap:14px;align-items:center;justify-content:center">
+            <div id="iconCanvasWrap" class="icon-canvas-wrap"><canvas id="iconCanvas" width="336" height="336" aria-label="아이콘 미리보기"></canvas></div>
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+              <canvas id="iconPrevCircle" width="112" height="112" style="width:56px;height:56px;border-radius:9999px"></canvas>
+              <span class="fx-label">원형</span>
+              <canvas id="iconPrevTab" width="48" height="48" style="width:24px;height:24px;border-radius:5px"></canvas>
+              <span class="fx-label">탭</span>
+            </div>
+          </div>
+          <div id="iconAdjustBox" style="margin-top:10px">
+            <label class="fx-label" for="iconZoom">크기 조절 (그림을 끌면 위치가 바뀝니다)</label>
+            <input type="range" id="iconZoom" min="70" max="250" value="100" oninput="setIconZoom(this.value)" style="width:100%;accent-color:#4f46e5">
+          </div>
+          <label class="fx-label" for="iconName" style="display:block;margin:8px 0 4px">이름</label>
+          <input type="text" id="iconName" maxlength="30" placeholder="예: 크리스마스" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <label class="fx-label" for="iconType" style="display:block;margin:8px 0 4px">언제 쓸까요?</label>
+          <select id="iconType" onchange="syncIconPeriodUi()" class="fx-box fx-text" style="width:100%;height:42px;padding:0 10px;font-size:16px">
+            <option value="always">항상 (기본 아이콘)</option>
+            <option value="yearly">매년 같은 기간</option>
+            <option value="seollal">설날 무렵 (음력 자동)</option>
+            <option value="chuseok">추석 무렵 (음력 자동)</option>
+            <option value="once">이번 한 번만</option>
+          </select>
+          <div id="iconDateRow" class="fx-hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+            <div><label class="fx-label" for="iconStart">시작일</label><input type="date" id="iconStart" onchange="syncIconPeriodUi()" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 text-xs"></div>
+            <div><label class="fx-label" for="iconEnd">종료일</label><input type="date" id="iconEnd" onchange="syncIconPeriodUi()" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 text-xs"></div>
+          </div>
+          <p id="iconPeriodHint" class="fx-label" style="margin-top:6px;color:#6366f1;line-height:1.5"></p>
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px">
+            <button type="button" onclick="showIconList()" class="fx-btn">취소</button>
+            <button type="button" id="iconSaveBtn" onclick="saveIconFromEditor()" class="fx-btn fx-btn-main">저장</button>
+          </div>
+          <div id="iconExportBox" class="fx-box" style="padding:9px 11px;margin-top:12px">
+            <p class="fx-label" style="line-height:1.55">홈 화면 아이콘도 바꾸려면 아래 3개를 받아 GitHub에 같은 이름으로 올리세요.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
+              <button type="button" onclick="exportIconFile(512, 'icon-512.png')" class="fx-btn">512</button>
+              <button type="button" onclick="exportIconFile(192, 'icon-192.png')" class="fx-btn">192</button>
+              <button type="button" onclick="exportIconFile(180, 'apple-touch-icon.png')" class="fx-btn">아이폰용</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="iconFileInput" accept="image/*" onchange="handleIconFileSelected(this)" class="fx-hidden">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 사진 크게 보기 ==================== -->
+  <div id="photoViewer" class="hidden fixed inset-0 z-50 flex flex-col" role="dialog" aria-label="사진 크게 보기">
+    <div class="pv-bar">
+      <div style="flex:1;min-width:0">
+        <p id="pvTitle" class="text-sm font-extrabold truncate"></p>
+        <p id="pvMeta" style="font-size:11px;opacity:.7"></p>
+      </div>
+      <button type="button" onclick="closePhotoViewer()" aria-label="닫기" class="pv-btn" style="padding:0 13px"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="pvStage" class="pv-stage">
+      <img id="pvImage" alt="">
+      <button type="button" id="pvPrev" onclick="movePhotoViewer(-1)" aria-label="이전 사진" class="pv-nav" style="left:8px"><i class="fa-solid fa-chevron-left"></i></button>
+      <button type="button" id="pvNext" onclick="movePhotoViewer(1)" aria-label="다음 사진" class="pv-nav" style="right:8px"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="pv-bar" style="justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))">
+      <button type="button" id="pvGoto" onclick="gotoViewerSchedule()" class="pv-btn">일정 보기</button>
+      <button type="button" onclick="saveViewerPhoto()" class="pv-btn">사진 저장</button>
+    </div>
+  </div>
+
+  <!-- 파일 올리기 진행·실패 안내 -->
+  <div id="uploadBar" class="fx-hidden" role="status"></div>
+
   <!-- ==================== 토스트 알림 ==================== -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white border border-stone-700/80 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap">
     <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -947,6 +1138,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     let pendingAuthCallback = null;
     let pendingDeleteScheduleId = null;
     let currentEditScheduleId = null;
+    let currentEditViewDate = '';
     let selectedFormMemberOrder = ['가족'];
     let floatingAuthTimer = null;
     let floatingAuthSeq = 0;
@@ -1499,6 +1691,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       loadSessionState();
       loadExtraHolidays();
       loadLocalSchedules();
+      if (isUnlocked) loadAttachmentIndex();
 
       const startupView = getStartupCalendarViewState();
       applyViewStateToCursors(startupView);
@@ -1517,6 +1710,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       initSwipeNavigation();
       initKeyboardCloseRecovery();
       initScheduleModalScrollSupport();
+      initPhotoViewerSwipe();
+      initIconDrag();
       updateLockUi();
       syncPinnedViewIndicators();
       switchTab(startupView.view);
@@ -1529,6 +1724,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       });
 
       setInterval(() => {
+        applyActiveIcon();
         if (isUnlocked && (currentTab === 'week' || currentTab === 'month')) {
           renderAllActiveViews(false);
         }
@@ -1681,6 +1877,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     // 잠금 시 기기에 저장된 일정과 화면에 남은 내용을 함께 제거 (아직 전송하지 못한 변경은 유실 방지를 위해 보관)
     function purgeScheduleTraces() {
       safeStorageRemove(STORAGE_KEY_SCHEDULES);
+      purgeAttachmentTraces();
       offlineFallbackSnapshot = [];
       memoriesByDate.clear();
       expandedScheduleIds.clear();
@@ -1748,6 +1945,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const prevDevId = ensureDeviceId();
         setModalVisible('scheduleModal', false);
         resetFamilySearch();
+        formNewFiles = [];
+        uploadJobs = [];
+        renderUploadBar();
         clearStoredSessionState();
         updateLockUi();
         renderAllActiveViews(false);
@@ -1773,8 +1973,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const modal = document.getElementById('floatingLockModal');
       const input = document.getElementById('floatingPasscodeInput');
       const err = document.getElementById('floatingLockError');
-      const slot = document.getElementById('floatingLockLogoSlot');
-      const headerSvg = document.getElementById('familyCustomSvg');
       if (!modal) return;
 
       isLockModalOpen = true;
@@ -1785,12 +1983,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       floatingAuthSeq++;
       setFloatingAuthSpinner(false);
 
-      if (slot && headerSvg && !slot.hasChildNodes()) {
-        const cloned = headerSvg.cloneNode(true);
-        cloned.removeAttribute('id');
-        cloned.setAttribute('class', 'w-16 h-16');
-        slot.appendChild(cloned);
-      }
+      renderLockLogo();
       if (err) {
         err.classList.add('hidden');
         err.innerText = '';
@@ -2282,9 +2475,29 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     // 음력 30일 기념일: 그 달이 29일까지만 있는 해에는 29일에 표시
-    function lunarAnniversaryToSolarInYear(year, lunarM, lunarD) {
-      return lunarToSolarInYear(year, lunarM, lunarD) ||
-        (lunarD === 30 ? lunarToSolarInYear(year, lunarM, 29) : null);
+
+    // 달력에 표시하는 규칙과 똑같이, 그 음력 날짜에 해당하는 양력 날짜인지 확인
+    function isLunarAnniversaryOn(dateStr, lunarM, lunarD) {
+      const l = solarStrToLunar(dateStr);
+      if (!l || l.isLeap || l.month !== lunarM) return false;
+      return l.day === lunarD || (lunarD === 30 && l.day === 29 && isLastDayOfLunarMonth(dateStr));
+    }
+
+    // 양력 한 해에 같은 음력 날짜가 두 번 오거나 한 번도 안 올 수 있어, 하루씩 넘기며 가장 가까운 날을 찾음
+    function findNextLunarAnniversary(fromDateStr, lunarM, lunarD) {
+      for (let i = 0; i <= 800; i++) {
+        const ds = shiftLocalDateStr(fromDateStr, i);
+        if (isLunarAnniversaryOn(ds, lunarM, lunarD)) return ds;
+      }
+      return '';
+    }
+
+    function getLunarAnniversaryDatesInYear(year, lunarM, lunarD) {
+      const dates = [];
+      for (let ds = `${year}-01-01`; ds <= `${year}-12-31`; ds = shiftLocalDateStr(ds, 1)) {
+        if (isLunarAnniversaryOn(ds, lunarM, lunarD)) dates.push(ds);
+      }
+      return dates;
     }
 
     function isLastDayOfLunarMonth(dateStr) {
@@ -3226,6 +3439,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         initialWindowRange = { start: initWin.startDate, end: initWin.endDate };
 
         const requestSeq = mutationSeq;
+        const attachSeq = attachmentMutationSeq;
         const raw = await requestDbEndpoint({
           action: 'getInitial',
           fresh: manual ? '1' : '0',
@@ -3248,6 +3462,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         applyServerSessionResponse(raw);
         applyExtraHolidaysFromServer(raw && raw.extraHolidays);
+        applyAttachmentsFromServer(raw && raw.attachments, attachSeq);
+        refreshIconsIfChanged(raw ? raw.iconsRev : undefined);
         memoriesByDate.clear();
         if (raw && Array.isArray(raw.memories)) storeMemories(initWin.todayStr, raw.memories);
         upsertLoadedSchedules(rows, requestSeq);
@@ -3437,7 +3653,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return m ? m[1].trim() : '';
     }
 
-    function renderScheduleCardHtml(item, timingMeta) {
+    function renderScheduleCardHtml(item, timingMeta, viewDateStr = '') {
       const sid = String(item.id);
       const isExpanded = expandedScheduleIds.has(sid);
       const isPast = timingMeta && timingMeta.pastIds && timingMeta.pastIds.has(sid);
@@ -3481,7 +3697,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             <button type="button" onclick="copyScheduleAsTemplate('${sid}')" class="px-2 py-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 text-[10px] font-bold transition inline-flex items-center gap-1">
               <i class="fa-regular fa-copy text-[9px]"></i><span>일정 복사</span>
             </button>
-            <button type="button" onclick="copyScheduleToNextWeek('${sid}')" class="px-2 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[10px] font-bold transition inline-flex items-center gap-1">
+            <button type="button" onclick="copyScheduleToNextWeek('${sid}', '${viewDateStr}')" class="px-2 py-1 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 text-[10px] font-bold transition inline-flex items-center gap-1">
               <i class="fa-solid fa-forward text-[9px]"></i><span>다음 주 복사</span>
             </button>
           </div>
@@ -3491,6 +3707,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           <div class="mt-1.5 pt-1.5 border-t border-stone-200/70 space-y-1.5">
             ${memoHtml}
             ${mapHtml}
+            ${renderAttachmentStripHtml(sid)}
             ${copyBarHtml}
           </div>
         `;
@@ -3506,9 +3723,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               ${item.time ? `<span class="schedule-time-label text-[10px] sm:text-[11px] font-bold shrink-0">${formatKoreanTime(item.time, true)}</span>` : ''}
               <span class="text-xs sm:text-[13px] font-bold text-stone-800 truncate">${escapeHtml(item.title)}</span>
               ${hasMemo ? '<i class="fa-regular fa-note-sticky text-[10px] text-stone-400 shrink-0"></i>' : ''}
+              ${renderAttachmentCountHtml(sid)}
             </div>
             <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
-              <button type="button" onclick="openEditScheduleModal('${sid}')" title="수정" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-indigo-400 hover:bg-stone-200/50 flex items-center justify-center transition">
+              <button type="button" onclick="openEditScheduleModal('${sid}', '${viewDateStr}')" title="수정" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-indigo-400 hover:bg-stone-200/50 flex items-center justify-center transition">
                 <i class="fa-solid fa-pen text-[10px]"></i>
               </button>
               <button type="button" onclick="requestDeleteSchedule('${sid}')" title="삭제" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
@@ -3622,7 +3840,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           bodyHtml = `<div class="flex-1 min-h-[22px] sm:min-h-[26px]"></div>`;
         } else {
           const timingMeta = getTodayScheduleTimingMeta(items, dateStr);
-          bodyHtml = `<div class="flex-1 space-y-1 min-w-0">${items.map(it => renderScheduleCardHtml(it, timingMeta)).join('')}</div>`;
+          bodyHtml = `<div class="flex-1 space-y-1 min-w-0">${items.map(it => renderScheduleCardHtml(it, timingMeta, dateStr)).join('')}</div>`;
         }
 
         html += `
@@ -3832,6 +4050,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           </div>
           <p class="text-xs sm:text-sm font-bold text-stone-800">${escapeHtml(item.title)}</p>
           ${item.memo ? `<p class="text-xs text-stone-500 whitespace-pre-wrap break-words">${linkifyText(item.memo)}</p>` : ''}
+          ${renderAttachmentStripHtml(item.id)}
         </div>
       `;
     }
@@ -4288,7 +4507,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
 
       const timingMeta = getTodayScheduleTimingMeta(items, selectedDateStr);
-      listEl.innerHTML = items.map(it => renderScheduleCardHtml(it, timingMeta)).join('');
+      listEl.innerHTML = items.map(it => renderScheduleCardHtml(it, timingMeta, selectedDateStr)).join('');
     }
 
     const MEMORY_YEARS = 20;
@@ -4567,6 +4786,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         setQuickFormTime('');
         selectFormRepeatType('FALSE');
         document.getElementById('formMemo').value = '';
+        formNewFiles = [];
+        renderFormAttachments();
 
         setModalVisible('scheduleModal', true);
         setTimeout(() => document.getElementById('formTitle')?.focus(), 60);
@@ -4582,14 +4803,17 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const anniv = String(target.isAnniversary || 'FALSE').toUpperCase();
       selectFormRepeatType(anniv === 'TRUE' ? 'SOLAR' : (anniv === 'SOLAR' || anniv === 'LUNAR' ? anniv : 'FALSE'));
       document.getElementById('formMemo').value = target.memo || '';
+      formNewFiles = [];
+      renderFormAttachments();
     }
 
-    function openEditScheduleModal(id) {
+    function openEditScheduleModal(id, viewDateStr = '') {
       requireAuth(() => {
         const target = findKnownScheduleById(id);
         if (!target) return;
 
         currentEditScheduleId = String(target.id);
+        currentEditViewDate = viewDateStr;
         document.getElementById('scheduleModalTitle').innerText = '가족 일정 수정';
         setScheduleSubmitButtonsState(
           '<i class="fa-solid fa-pen"></i><span>수정 저장</span>',
@@ -4606,6 +4830,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function closeScheduleModal() {
       setModalVisible('scheduleModal', false);
       currentEditScheduleId = null;
+      formNewFiles = [];
     }
 
     function copyScheduleAsTemplate(id) {
@@ -4626,11 +4851,15 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       setTimeout(() => document.getElementById('formDate')?.focus(), 60);
     }
 
-    async function copyScheduleToNextWeek(id) {
+    // 반복 기념일은 처음 등록한 날짜가 아니라, 지금 보고 있던 날짜(없으면 다가오는 날짜)의 다음 주로 복사
+    async function copyScheduleToNextWeek(id, viewDateStr = '') {
       const target = findKnownScheduleById(id);
       if (!target) return;
 
-      const nextD = parseLocalDateStr(target.date);
+      const baseDateStr = !isRecurringAnniversaryItem(target)
+        ? target.date
+        : (isValidDateStr(viewDateStr) ? viewDateStr : getAnniversaryInfo(target).nextSolar);
+      const nextD = parseLocalDateStr(baseDateStr);
       nextD.setDate(nextD.getDate() + 7);
       const nextDateStr = formatDate(nextD);
 
@@ -4684,6 +4913,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         if (!title || !startDateStr) return;
 
+        const newFiles = takeFormNewFiles();
+
         if (currentEditScheduleId) {
           const updated = {
             id: currentEditScheduleId,
@@ -4712,7 +4943,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             { action: 'edit', ...updated },
             '일정이 수정되었습니다.',
             '인터넷이 연결되면 자동으로 저장됩니다.'
-          );
+          ).then(() => queueUploads(updated.id, newFiles));
           return;
         }
 
@@ -4760,7 +4991,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           createdItems.map(item => ({ action: 'add', ...item })),
           totalDays > 1 ? `${totalDays}일 기간 일정이 등록되었습니다.` : '새 일정이 등록되었습니다.',
           '인터넷이 연결되면 자동으로 저장됩니다.'
-        );
+        ).then(() => queueUploads(createdItems[0].id, newFiles));
       } finally {
         isSubmitting = false;
         setScheduleSubmitButtonsState(origHtml, origHeaderHtml, false);
@@ -4781,6 +5012,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               ${target.time ? `<span class="text-indigo-400 font-bold">${formatKoreanTime(target.time)}</span>` : ''}
             </div>
             <p class="font-extrabold text-stone-800 pt-0.5">${escapeHtml(target.title)}</p>
+            ${getAttachments(id).length ? `<p class="font-bold text-rose-500">첨부 파일 ${getAttachments(id).length}개도 함께 삭제됩니다.</p>` : ''}
           `;
         }
         setModalVisible('deleteConfirmModal', true);
@@ -4799,6 +5031,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
       const wasInSearch = currentSearchResults.some(s => String(s.id) === String(targetId));
       removeLoadedScheduleById(targetId);
+      removeAttachmentLocally(a => a.scheduleId === String(targetId));
       if (wasInSearch && currentSearchTotal > 0) {
         currentSearchTotal = Math.max(0, currentSearchTotal - 1);
       }
@@ -4830,11 +5063,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const lunar = String(item.isAnniversary).toUpperCase() === 'LUNAR' ? solarStrToLunar(item.date) : null;
 
       if (lunar) {
-        let nextSolar = '';
-        for (let y = curYear; y <= curYear + 2 && !nextSolar; y++) {
-          const cand = lunarAnniversaryToSolarInYear(y, lunar.month, lunar.day);
-          if (cand && cand >= todayStr) nextSolar = cand;
-        }
+        const nextSolar = findNextLunarAnniversary(todayStr, lunar.month, lunar.day);
         return {
           isLunar: true,
           shortDate: `${lunar.isLeap ? '윤' : ''}${formatMonthDay(lunar.month, lunar.day)}`,
@@ -4983,36 +5212,33 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         titleEl.innerText = statsMode === 'month' ? `${year}년 ${month + 1}월` : `${year}년 연간`;
       }
 
-      const getEffectiveDateInYear = item => {
+      const getDatesInYear = item => {
         const anniv = String(item.isAnniversary || 'FALSE').toUpperCase();
         if (anniv === 'SOLAR' || anniv === 'TRUE') {
           const md = String(item.date || '').slice(5, 10);
-          if (md.length !== 5) return '';
-          if (md === '02-29' && new Date(year, 1, 29).getMonth() !== 1) return '';
-          return `${year}-${md}`;
+          if (md.length !== 5) return [];
+          if (md === '02-29' && new Date(year, 1, 29).getMonth() !== 1) return [];
+          return [`${year}-${md}`];
         }
         if (anniv === 'LUNAR') {
           const l = solarStrToLunar(item.date);
-          if (!l) return '';
-          return lunarAnniversaryToSolarInYear(year, l.month, l.day) || '';
+          return l ? getLunarAnniversaryDatesInYear(year, l.month, l.day) : [];
         }
-        return String(item.date || '').slice(0, 10);
+        return [String(item.date || '').slice(0, 10)];
       };
 
-      const periodItems = schedules.filter(item => {
-        const effDate = getEffectiveDateInYear(item);
-        return effDate.startsWith(prefix);
-      });
+      const periodItems = schedules.flatMap(item =>
+        getDatesInYear(item).filter(ds => ds.startsWith(prefix)).map(effDate => ({ item, effDate }))
+      );
 
       const counts = { '아빠': 0, '엄마': 0, '첫째': 0, '둘째': 0, '가족': 0 };
       let gatheringCount = 0;
       const dowCounts = [0, 0, 0, 0, 0, 0, 0];
 
-      periodItems.forEach(item => {
+      periodItems.forEach(({ item, effDate }) => {
         const mList = parseMemberList(item.member);
         mList.forEach(m => { if (counts[m] !== undefined) counts[m]++; });
         if (/모임|약속|회식|외식|파티|만남/.test(`${item.title} ${item.memo}`)) gatheringCount++;
-        const effDate = getEffectiveDateInYear(item);
         if (effDate) {
           dowCounts[parseLocalDateStr(effDate).getDay()]++;
         }
@@ -5165,6 +5391,1016 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (last < raw.length) out += escapeHtml(raw.slice(last));
       return out;
     }
+
+    // ==================== 첨부 파일 (사진 · 문서) ====================
+    const STORAGE_KEY_ATTACHMENTS = 'family_calendar_attachments_v1';
+    const ATTACH_MAX_FILES = 5;
+    const ATTACH_MAX_BYTES = 10 * 1024 * 1024;
+    const PHOTO_MAX_EDGE = 1600;
+    const PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'avif'];
+    const DOC_EXTS = ['pdf', 'hwp', 'hwpx', 'xls', 'xlsx', 'doc', 'docx'];
+
+    let attachmentsBySchedule = new Map();
+    let attachmentMutationSeq = 0;
+    const thumbCache = new Map();
+    const wantedThumbIds = new Set();
+    let thumbFetchTimer = null;
+    const fileBlobCache = new Map(); // 최근에 연 파일 (id → { blob, url })
+    let formNewFiles = [];
+    let uploadJobs = [];
+    let isUploadRunning = false;
+
+    function svgIcon(id) {
+      return `<svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+    }
+
+    function getFileExt(name) {
+      const m = String(name || '').match(/\.([A-Za-z0-9]+)$/);
+      return m ? m[1].toLowerCase() : '';
+    }
+
+    function isPhotoAttachment(att) {
+      return String(att.mime || '').startsWith('image/');
+    }
+
+    function formatFileSize(bytes) {
+      return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`;
+    }
+
+    function getAttachments(scheduleId) {
+      return attachmentsBySchedule.get(String(scheduleId)) || [];
+    }
+
+    function setAttachmentIndex(list) {
+      attachmentsBySchedule = new Map();
+      (Array.isArray(list) ? list : []).forEach(a => {
+        if (!a || !/^[\w-]{1,80}$/.test(String(a.id || '')) || !a.scheduleId) return;
+        const sid = String(a.scheduleId);
+        if (!attachmentsBySchedule.has(sid)) attachmentsBySchedule.set(sid, []);
+        attachmentsBySchedule.get(sid).push({
+          id: String(a.id), scheduleId: sid, name: String(a.name || '파일'), mime: String(a.mime || ''), size: Number(a.size) || 0
+        });
+      });
+    }
+
+    function persistAttachmentIndex() {
+      safeStorageSet(STORAGE_KEY_ATTACHMENTS, JSON.stringify([...attachmentsBySchedule.values()].flat()));
+    }
+
+    function loadAttachmentIndex() {
+      try {
+        setAttachmentIndex(JSON.parse(safeStorageGet(STORAGE_KEY_ATTACHMENTS) || '[]'));
+      } catch (e) {
+        attachmentsBySchedule = new Map();
+      }
+    }
+
+    // 조회하는 사이 내가 올리거나 지운 파일이 있으면 이전 목록으로 되돌아가지 않게 무시
+    function applyAttachmentsFromServer(list, requestSeq) {
+      if (!Array.isArray(list) || requestSeq !== attachmentMutationSeq) return;
+      setAttachmentIndex(list);
+      persistAttachmentIndex();
+    }
+
+    function addAttachmentLocally(att) {
+      attachmentMutationSeq++;
+      const rest = [...attachmentsBySchedule.values()].flat().filter(a => a.id !== att.id);
+      setAttachmentIndex([...rest, att]);
+      persistAttachmentIndex();
+    }
+
+    function removeAttachmentLocally(predicate) {
+      attachmentMutationSeq++;
+      setAttachmentIndex([...attachmentsBySchedule.values()].flat().filter(a => !predicate(a)));
+      persistAttachmentIndex();
+    }
+
+    // 로그아웃 시 기기에 남은 첨부 정보와 사진을 제거
+    function purgeAttachmentTraces() {
+      attachmentMutationSeq++;
+      attachmentsBySchedule = new Map();
+      safeStorageRemove(STORAGE_KEY_ATTACHMENTS);
+      thumbCache.clear();
+      wantedThumbIds.clear();
+      fileBlobCache.forEach(f => URL.revokeObjectURL(f.url));
+      fileBlobCache.clear();
+      galleryItems = [];
+      galleryRunId++;
+      closePhotoViewer();
+      document.getElementById('galleryBody').innerHTML = '';
+      document.getElementById('galleryCount').innerText = '';
+      ['galleryModal', 'iconModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function requestFileAction(params, timeoutMs) {
+      return requestDbEndpoint(params, timeoutMs).then(res => {
+        if (isServerAuthRejected(res)) {
+          handleReauthRequired(res.message || '', true);
+          throw new Error('로그인이 필요합니다.');
+        }
+        applyServerSessionResponse(res);
+        return res;
+      }).catch(e => {
+        if (e && e.message === '지원하지 않는 요청입니다.') {
+          throw new Error('서버(code.gs)를 새 버전으로 배포해야 쓸 수 있습니다.');
+        }
+        if (e && (e.name === 'ServerError' || e.message === '로그인이 필요합니다.')) throw e;
+        throw new Error('인터넷 연결이 불안정합니다.');
+      });
+    }
+
+    // ---------- 미리보기 그림 ----------
+    function thumbImgHtml(id) {
+      const src = thumbCache.get(id);
+      if (!src) {
+        wantedThumbIds.add(id);
+        if (!thumbFetchTimer) thumbFetchTimer = setTimeout(fetchWantedThumbs, 60);
+      }
+      return `<img data-thumb="${id}" alt="" ${src ? `src="${src}"` : ''}>`;
+    }
+
+    function rememberThumb(id, src) {
+      if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(src || ''))) return;
+      thumbCache.set(id, src);
+      document.querySelectorAll(`img[data-thumb="${id}"]`).forEach(img => { img.src = src; });
+    }
+
+    async function fetchWantedThumbs() {
+      thumbFetchTimer = null;
+      const ids = [...wantedThumbIds].slice(0, 40);
+      ids.forEach(id => wantedThumbIds.delete(id));
+      if (ids.length === 0 || !isUnlocked || isOfflineMode) return;
+      try {
+        const res = await requestFileAction({ action: 'getThumbs', ids: ids.join(',') }, 20000);
+        if (!isUnlocked) return;
+        Object.entries(res.thumbs || {}).forEach(([id, src]) => rememberThumb(id, src));
+      } catch (e) {}
+      if (wantedThumbIds.size > 0 && !thumbFetchTimer) thumbFetchTimer = setTimeout(fetchWantedThumbs, 60);
+    }
+
+    // ---------- 일정 카드에 표시 ----------
+    function renderAttachmentCountHtml(scheduleId) {
+      const n = getAttachments(scheduleId).length;
+      return n ? `<span class="att-count" title="첨부 파일 ${n}개" aria-label="첨부 파일 ${n}개">${svgIcon('fxClip')}${n}</span>` : '';
+    }
+
+    function renderAttachmentStripHtml(scheduleId) {
+      const list = getAttachments(scheduleId);
+      if (list.length === 0) return '';
+      return `<div class="att-strip" onclick="event.stopPropagation()">${list.map(a => isPhotoAttachment(a)
+        ? `<button type="button" class="att-photo" onclick="openSchedulePhoto('${a.id}')" aria-label="사진 ${escapeHtml(a.name)}">${thumbImgHtml(a.id)}</button>`
+        : `<button type="button" class="att-doc" onclick="downloadAttachment('${a.id}')" aria-label="${escapeHtml(a.name)} 내려받기">${svgIcon('fxClip')}<span>${escapeHtml(a.name)}</span></button>`
+      ).join('')}</div>`;
+    }
+
+    function findAttachmentById(id) {
+      for (const list of attachmentsBySchedule.values()) {
+        const hit = list.find(a => a.id === id);
+        if (hit) return hit;
+      }
+      return galleryItems.find(a => a.id === id) || null;
+    }
+
+    // ---------- 파일 준비: 사진은 줄이고, 문서는 그대로 ----------
+    function loadImageFromBlob(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve({ img, url });
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이 사진 형식은 열 수 없습니다. JPG나 PNG로 바꿔 주세요.')); };
+        img.src = url;
+      });
+    }
+
+    function drawToCanvas(img, width, height, sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+      return canvas;
+    }
+
+    // 시트 한 칸에 들어가는 크기가 될 때까지 화질을 낮춤
+    function canvasToCellImage(canvas, startQuality) {
+      for (let q = startQuality; q >= 0.3; q -= 0.08) {
+        const url = canvas.toDataURL('image/jpeg', q);
+        if (url.length <= 45000) return url;
+      }
+      return '';
+    }
+
+    async function preparePhoto(entry, file) {
+      const { img, url } = await loadImageFromBlob(file);
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) throw new Error('사진을 읽을 수 없습니다.');
+        const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(w, h));
+        const canvas = drawToCanvas(img, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.84));
+        if (!blob) throw new Error('사진을 변환하지 못했습니다.');
+        const side = Math.min(w, h);
+        const thumbCanvas = drawToCanvas(img, 240, 240, (w - side) / 2, (h - side) / 2, side, side);
+        entry.blob = blob;
+        entry.name = `${entry.name.replace(/\.[^.]*$/, '') || '사진'}.jpg`;
+        entry.thumb = canvasToCellImage(thumbCanvas, 0.72);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function blobToWebSafeBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1].replace(/\+/g, '-').replace(/\//g, '_'));
+        reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(base64, mime) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    // ---------- 등록·수정 창 ----------
+    function countFormAttachments() {
+      const sid = currentEditScheduleId;
+      const saved = sid ? getAttachments(sid).length : 0;
+      const waiting = sid ? uploadJobs.filter(j => j.scheduleId === sid).length : 0;
+      return saved + waiting + formNewFiles.filter(f => !f.error).length;
+    }
+
+    function openFormFilePicker() {
+      if (isOfflineMode || isBrowserOffline()) {
+        showToast('파일은 인터넷이 연결되어 있을 때만 첨부할 수 있습니다.', true);
+        return;
+      }
+      if (countFormAttachments() >= ATTACH_MAX_FILES) {
+        showToast(`일정 하나에 ${ATTACH_MAX_FILES}개까지 첨부할 수 있습니다.`, true);
+        return;
+      }
+      document.getElementById('formFileInput').click();
+    }
+
+    function handleFormFilesSelected(input) {
+      const files = [...(input.files || [])];
+      input.value = '';
+      for (const file of files) {
+        if (countFormAttachments() >= ATTACH_MAX_FILES) {
+          showToast(`일정 하나에 ${ATTACH_MAX_FILES}개까지 첨부할 수 있습니다.`, true);
+          break;
+        }
+        const ext = getFileExt(file.name);
+        const isPhoto = PHOTO_EXTS.includes(ext) || (!DOC_EXTS.includes(ext) && file.type.startsWith('image/') && file.type !== 'image/svg+xml');
+        const entry = { id: `att_${createUniqueId()}`, name: file.name || '파일', blob: file, thumb: '', isPhoto, busy: isPhoto, error: '' };
+        if (!isPhoto && !DOC_EXTS.includes(ext)) {
+          showToast('사진·PDF·한글·엑셀·워드 파일만 첨부할 수 있습니다.', true);
+          continue;
+        }
+        if (!isPhoto && file.size > ATTACH_MAX_BYTES) {
+          showToast(`'${file.name}'은 10MB가 넘어 첨부할 수 없습니다.`, true);
+          continue;
+        }
+        if (file.size === 0) {
+          showToast(`'${file.name}'은 빈 파일입니다.`, true);
+          continue;
+        }
+        entry.ready = (isPhoto ? preparePhoto(entry, file) : Promise.resolve())
+          .catch(e => { entry.error = e.message || '파일을 읽지 못했습니다.'; })
+          .finally(() => { entry.busy = false; renderFormAttachments(); });
+        formNewFiles.push(entry);
+      }
+      renderFormAttachments();
+    }
+
+    function removeFormNewFile(id) {
+      formNewFiles = formNewFiles.filter(f => f.id !== id);
+      renderFormAttachments();
+    }
+
+    function renderFormAttachments() {
+      const box = document.getElementById('formAttachList');
+      if (!box) return;
+      const docMark = name => escapeHtml(getFileExt(name).toUpperCase().slice(0, 4) || '파일');
+      const saved = currentEditScheduleId ? getAttachments(currentEditScheduleId) : [];
+      const rows = saved.map(a => `
+        <div class="att-row">
+          <span class="att-thumb">${isPhotoAttachment(a) ? thumbImgHtml(a.id) : docMark(a.name)}</span>
+          <span class="att-name fx-text">${escapeHtml(a.name)}</span>
+          <span class="fx-label">${formatFileSize(a.size)}</span>
+          <button type="button" class="att-x" onclick="deleteAttachment('${a.id}')" aria-label="첨부 삭제"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+        </div>`);
+      formNewFiles.forEach(f => rows.push(`
+        <div class="att-row">
+          <span class="att-thumb">${f.thumb ? `<img src="${f.thumb}" alt="">` : (f.isPhoto ? '…' : docMark(f.name))}</span>
+          <span class="att-name fx-text">${escapeHtml(f.name)}</span>
+          <span class="fx-label" ${f.error ? 'style="color:#f43f5e;white-space:normal"' : ''}>${f.error ? escapeHtml(f.error) : (f.busy ? '준비 중' : formatFileSize(f.blob.size))}</span>
+          <button type="button" class="att-x" onclick="removeFormNewFile('${f.id}')" aria-label="첨부 취소"><i class="fa-solid fa-xmark"></i></button>
+        </div>`));
+      box.innerHTML = rows.join('');
+      box.classList.toggle('fx-hidden', rows.length === 0);
+      document.getElementById('formAttachHint').innerText = `${countFormAttachments()}/${ATTACH_MAX_FILES}`;
+    }
+
+    function takeFormNewFiles() {
+      const files = formNewFiles.filter(f => !f.error);
+      formNewFiles = [];
+      return files;
+    }
+
+    async function deleteAttachment(id) {
+      const att = findAttachmentById(id);
+      if (!att) return;
+      if (isOfflineMode || isBrowserOffline()) {
+        showToast('인터넷이 연결되면 삭제할 수 있습니다.', true);
+        return;
+      }
+      if (!window.confirm(`'${att.name}' 파일을 삭제할까요?\n저장 버튼을 누르지 않아도 바로 삭제됩니다.`)) return;
+      try {
+        await requestFileAction({ action: 'deleteFile', fileId: id }, 30000);
+        removeAttachmentLocally(a => a.id === id);
+        renderFormAttachments();
+        renderAllActiveViews(false);
+        showToast('첨부 파일을 삭제했습니다.');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    // ---------- 올리기: 일정이 저장된 뒤 한 개씩 전송 ----------
+    function queueUploads(scheduleId, files) {
+      if (files.length === 0) return;
+      files.forEach(file => uploadJobs.push({ scheduleId: String(scheduleId), file, error: '' }));
+      runUploadJobs();
+    }
+
+    async function runUploadJobs() {
+      if (isUploadRunning) return;
+      isUploadRunning = true;
+      let doneCount = 0;
+      try {
+        while (isUnlocked) {
+          const job = uploadJobs.find(j => !j.error);
+          if (!job) break;
+          renderUploadBar();
+          try {
+            await job.file.ready;
+            if (job.file.error) throw new Error(job.file.error);
+            if (job.file.blob.size > ATTACH_MAX_BYTES) throw new Error('파일이 10MB를 넘습니다.');
+            const isScheduleQueued = () => pendingSyncQueue.some(q => String(q.id) === job.scheduleId);
+            if (isScheduleQueued()) await flushPendingSyncQueue();
+            if (isScheduleQueued()) throw new Error('일정이 아직 저장되지 않았습니다.');
+
+            const res = await requestFileAction({
+              action: 'uploadFile',
+              fileId: job.file.id,
+              scheduleId: job.scheduleId,
+              fileName: job.file.name,
+              thumb: job.file.thumb,
+              data: await blobToWebSafeBase64(job.file.blob)
+            }, 120000);
+            uploadJobs = uploadJobs.filter(j => j !== job);
+            if (job.file.thumb) rememberThumb(job.file.id, job.file.thumb);
+            addAttachmentLocally(res.attachment);
+            doneCount++;
+            renderAllActiveViews(false);
+          } catch (e) {
+            job.error = e.message || '올리지 못했습니다.';
+          }
+        }
+      } finally {
+        isUploadRunning = false;
+        renderUploadBar();
+        renderFormAttachments();
+        if (doneCount > 0) showToast(`파일 ${doneCount}개를 첨부했습니다.`);
+      }
+    }
+
+    function retryUploads() {
+      if (!isUnlocked) {
+        openFloatingLockModal(true);
+        return;
+      }
+      uploadJobs.forEach(j => { j.error = ''; });
+      runUploadJobs();
+    }
+
+    function discardFailedUploads() {
+      if (!window.confirm('올리지 못한 파일을 포기할까요? 일정은 그대로 남습니다.')) return;
+      uploadJobs = uploadJobs.filter(j => !j.error);
+      renderUploadBar();
+    }
+
+    function renderUploadBar() {
+      const bar = document.getElementById('uploadBar');
+      const failed = uploadJobs.filter(j => j.error);
+      bar.classList.toggle('fx-hidden', uploadJobs.length === 0);
+      if (uploadJobs.length === 0) {
+        bar.innerHTML = '';
+      } else if (isUploadRunning) {
+        bar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span class="up-msg">파일 올리는 중… 남은 파일 ${uploadJobs.length - failed.length}개<br><span style="opacity:.7;font-weight:600">끝날 때까지 앱을 닫지 마세요.</span></span>`;
+      } else {
+        bar.innerHTML = `<span class="up-msg">파일 ${failed.length}개를 올리지 못했습니다.<br><span style="opacity:.7;font-weight:600">${escapeHtml(failed[0].error)}</span></span>
+          <button type="button" class="pv-btn" onclick="retryUploads()">다시 시도</button>
+          <button type="button" class="att-x" onclick="discardFailedUploads()" aria-label="포기"><i class="fa-solid fa-xmark"></i></button>`;
+      }
+    }
+
+    // ---------- 열기 · 저장 ----------
+    async function getAttachmentBlob(att) {
+      const cached = fileBlobCache.get(att.id);
+      if (cached) return cached;
+      if (isOfflineMode || isBrowserOffline()) throw new Error('인터넷이 연결되면 열 수 있습니다.');
+      const res = await requestFileAction({ action: 'getFile', fileId: att.id }, 90000);
+      const blob = base64ToBlob(res.data, att.mime);
+      const entry = { blob, url: URL.createObjectURL(blob) };
+      fileBlobCache.set(att.id, entry);
+      if (fileBlobCache.size > 20) {
+        const [oldId, old] = fileBlobCache.entries().next().value;
+        URL.revokeObjectURL(old.url);
+        fileBlobCache.delete(oldId);
+      }
+      return entry;
+    }
+
+    // 휴대폰은 공유 창(사진 보관함·카톡 등), PC는 바로 내려받기
+    async function saveBlobToDevice(blob, name) {
+      const isPhone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      try {
+        const file = new File([blob], name, { type: blob.type });
+        if (isPhone && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+      } catch (e) {
+        if (isAbortError(e)) return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    async function downloadAttachment(id) {
+      const att = findAttachmentById(id);
+      if (!att) return;
+      if (!fileBlobCache.has(id)) showToast('파일을 여는 중입니다…');
+      try {
+        const { blob } = await getAttachmentBlob(att);
+        await saveBlobToDevice(blob, att.name);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    // ---------- 사진 크게 보기 ----------
+    let viewerItems = [];
+    let viewerIndex = 0;
+
+    function openSchedulePhoto(id) {
+      const att = findAttachmentById(id);
+      if (!att) return;
+      const item = findKnownScheduleById(att.scheduleId);
+      viewerItems = getAttachments(att.scheduleId).filter(isPhotoAttachment)
+        .map(a => ({ ...a, title: item ? item.title : '', date: item ? item.date : '', canGoto: false }));
+      viewerIndex = Math.max(0, viewerItems.findIndex(a => a.id === id));
+      setModalVisible('photoViewer', true);
+      renderPhotoViewer();
+    }
+
+    function openGalleryPhoto(id) {
+      viewerItems = galleryItems.map(a => ({ ...a, canGoto: a.hasSchedule }));
+      viewerIndex = Math.max(0, viewerItems.findIndex(a => a.id === id));
+      setModalVisible('photoViewer', true);
+      renderPhotoViewer();
+    }
+
+    function closePhotoViewer() {
+      setModalVisible('photoViewer', false);
+      viewerItems = [];
+      document.getElementById('pvImage').removeAttribute('src');
+    }
+
+    function movePhotoViewer(delta) {
+      const next = viewerIndex + delta;
+      if (next < 0 || next >= viewerItems.length) return;
+      viewerIndex = next;
+      renderPhotoViewer();
+    }
+
+    async function renderPhotoViewer() {
+      const att = viewerItems[viewerIndex];
+      if (!att) return;
+      const img = document.getElementById('pvImage');
+      const isCurrent = () => viewerItems[viewerIndex] === att;
+      const position = viewerItems.length > 1 ? ` · ${viewerIndex + 1}/${viewerItems.length}` : '';
+      const dateText = isValidDateStr(att.date) ? formatShortDate(att.date) : '';
+      document.getElementById('pvTitle').innerText = att.title || att.name;
+      document.getElementById('pvMeta').innerText = `${dateText}${position}`;
+      document.getElementById('pvPrev').classList.toggle('fx-hidden', viewerIndex === 0);
+      document.getElementById('pvNext').classList.toggle('fx-hidden', viewerIndex >= viewerItems.length - 1);
+      document.getElementById('pvGoto').classList.toggle('fx-hidden', !att.canGoto);
+
+      const cached = fileBlobCache.get(att.id);
+      if (!cached) {
+        img.className = 'is-thumb';
+        const thumb = thumbCache.get(att.id);
+        if (thumb) img.src = thumb;
+        else img.removeAttribute('src');
+      }
+      try {
+        const { url } = cached || await getAttachmentBlob(att);
+        if (!isCurrent()) return;
+        img.className = '';
+        img.src = url;
+      } catch (e) {
+        if (isCurrent()) showToast(e.message, true);
+      }
+    }
+
+    function saveViewerPhoto() {
+      const att = viewerItems[viewerIndex];
+      if (!att) return;
+      getAttachmentBlob(att).then(f => saveBlobToDevice(f.blob, att.name)).catch(e => showToast(e.message, true));
+    }
+
+    function gotoViewerSchedule() {
+      const att = viewerItems[viewerIndex];
+      if (!att) return;
+      const item = findKnownScheduleById(att.scheduleId);
+      const target = item && isRecurringAnniversaryItem(item) ? getAnniversaryInfo(item).nextSolar : att.date;
+      expandedScheduleIds.add(String(att.scheduleId));
+      closePhotoViewer();
+      closeGalleryModal();
+      jumpToDateInMonth(target);
+    }
+
+    function initPhotoViewerSwipe() {
+      const stage = document.getElementById('pvStage');
+      let startX = null;
+      stage.addEventListener('touchstart', e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      stage.addEventListener('touchend', e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 50) movePhotoViewer(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      document.addEventListener('keydown', e => {
+        if (document.getElementById('photoViewer').classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') movePhotoViewer(-1);
+        else if (e.key === 'ArrowRight') movePhotoViewer(1);
+        else if (e.key === 'Escape') closePhotoViewer();
+      });
+      window.addEventListener('beforeunload', e => {
+        if (uploadJobs.length > 0) e.preventDefault();
+      });
+    }
+
+    // ---------- 사진 모아보기 ----------
+    let galleryItems = [];
+    let galleryTotal = 0;
+    let galleryHasMore = false;
+    let galleryOffset = 0;
+    let isGalleryLoading = false;
+    let galleryRunId = 0;
+
+    function openGalleryModal() {
+      requireAuth(() => {
+        setModalVisible('galleryModal', true);
+        galleryItems = [];
+        galleryOffset = 0;
+        galleryRunId++;
+        isGalleryLoading = false;
+        document.getElementById('galleryCount').innerText = '';
+        loadGalleryPage();
+      });
+    }
+
+    function closeGalleryModal() {
+      setModalVisible('galleryModal', false);
+      galleryRunId++;
+    }
+
+    async function loadGalleryPage() {
+      if (isGalleryLoading) return;
+      const runId = galleryRunId;
+      isGalleryLoading = true;
+      renderGallery();
+      let errorText = '';
+      try {
+        if (isOfflineMode || isBrowserOffline()) throw new Error('인터넷이 연결되면 사진을 볼 수 있습니다.');
+        const res = await requestFileAction({ action: 'getGallery', offset: String(galleryOffset), limit: '24' }, 30000);
+        if (runId !== galleryRunId) return;
+        const known = new Set(galleryItems.map(a => a.id));
+        getResponseRows(res).forEach(a => {
+          if (known.has(a.id) || !/^[\w-]{1,80}$/.test(String(a.id))) return;
+          rememberThumb(a.id, a.thumb);
+          galleryItems.push({ id: a.id, scheduleId: String(a.scheduleId), name: String(a.name), mime: String(a.mime), size: a.size, title: String(a.title), date: String(a.date), hasSchedule: Boolean(a.hasSchedule) });
+        });
+        galleryTotal = Number(res.total) || 0;
+        galleryOffset = Number(res.nextOffset) || 0;
+        galleryHasMore = Boolean(res.hasMore);
+      } catch (e) {
+        errorText = e.message;
+      } finally {
+        if (runId === galleryRunId) {
+          isGalleryLoading = false;
+          renderGallery(errorText);
+        }
+      }
+    }
+
+    function renderGallery(errorText = '') {
+      const body = document.getElementById('galleryBody');
+      document.getElementById('galleryCount').innerText = galleryItems.length > 0 ? `${galleryTotal}장` : '';
+      let html = '';
+      let lastMonth = null;
+      galleryItems.forEach(a => {
+        const month = a.date.slice(0, 7);
+        if (month !== lastMonth) {
+          html += `${lastMonth === null ? '' : '</div>'}<p class="gal-month">${month ? `${Number(month.slice(0, 4))}년 ${Number(month.slice(5))}월` : '날짜 없음'}</p><div class="gal-grid">`;
+          lastMonth = month;
+        }
+        html += `<button type="button" class="gal-cell" onclick="openGalleryPhoto('${a.id}')" aria-label="${escapeHtml(a.title)}">${thumbImgHtml(a.id)}<span class="gal-cap">${escapeHtml(a.title)}</span></button>`;
+      });
+      if (lastMonth !== null) html += '</div>';
+
+      if (isGalleryLoading) html += '<div class="fx-empty"><i class="fa-solid fa-spinner fa-spin"></i> 사진을 불러오는 중입니다.</div>';
+      else if (errorText) html += `<div class="fx-empty">${escapeHtml(errorText)}<br><button type="button" class="fx-btn" style="margin-top:8px" onclick="loadGalleryPage()">다시 시도</button></div>`;
+      else if (galleryItems.length === 0) html = '<div class="fx-empty">아직 올린 사진이 없습니다.<br>일정을 등록하거나 수정할 때 \'파일 첨부\'로 올려 보세요.</div>';
+      else if (galleryHasMore) html += `<button type="button" class="fx-btn" style="width:100%;margin-top:10px" onclick="loadGalleryPage()">더 보기 (${galleryItems.length}/${galleryTotal})</button>`;
+      body.innerHTML = html;
+    }
+
+    function handleGalleryScroll(el) {
+      if (galleryHasMore && !isGalleryLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 160) loadGalleryPage();
+    }
+
+    // ==================== 앱 아이콘 ====================
+    const STORAGE_KEY_ICONS = 'family_calendar_icons_v1';
+    const XMAS_ICON_ID = 'builtin-xmas';
+    const BUILTIN_ICONS = [
+      { id: XMAS_ICON_ID, name: '크리스마스', type: 'yearly', start: '2026-12-01', end: '2026-12-31', updatedAt: 0, builtin: true, image: 'data:image/jpeg;base64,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' }
+    ];
+    const DEFAULT_FAVICON = './icon-192.png';
+    let serverIcons = [];
+    let iconsRev = '';
+    let shownIconId = null;
+    let iconEdit = null; // { id, img, zoom, dx, dy, bg }
+
+    function normalizeIcons(list) {
+      return (Array.isArray(list) ? list : []).filter(i => i && /^[\w-]{1,80}$/.test(String(i.id || '')) &&
+        (i.type === 'off' || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(i.image || ''))));
+    }
+
+    function loadIconsFromDevice() {
+      try {
+        const saved = JSON.parse(safeStorageGet(STORAGE_KEY_ICONS) || 'null');
+        if (saved) {
+          serverIcons = normalizeIcons(saved.icons);
+          iconsRev = String(saved.rev || '');
+        }
+      } catch (e) {}
+    }
+
+    function applyIconsResponse(res) {
+      if (!Array.isArray(res.icons)) return;
+      serverIcons = normalizeIcons(res.icons);
+      iconsRev = String(res.iconsRev || '');
+      safeStorageSet(STORAGE_KEY_ICONS, JSON.stringify({ rev: iconsRev, icons: serverIcons }));
+      applyActiveIcon();
+      if (!document.getElementById('iconModal').classList.contains('hidden')) renderIconList();
+    }
+
+    // 서버의 아이콘이 바뀌었을 때만 그림을 새로 받음
+    async function refreshIconsIfChanged(serverRev) {
+      if (serverRev === undefined || String(serverRev) === iconsRev) return;
+      try {
+        applyIconsResponse(await requestFileAction({ action: 'getIcons' }, 20000));
+      } catch (e) {}
+    }
+
+    function getAllIcons() {
+      const overridden = new Set(serverIcons.map(i => i.id));
+      return [...serverIcons.filter(i => i.type !== 'off'), ...BUILTIN_ICONS.filter(i => !overridden.has(i.id))];
+    }
+
+    // 설날·추석 아이콘은 명절 당일 3일 전부터 2일 뒤까지 표시
+    function getHolidayIconRange(type, year) {
+      const center = type === 'seollal' ? lunarToSolarInYear(year, 1, 1) : lunarToSolarInYear(year, 8, 15);
+      return center ? { start: shiftLocalDateStr(center, -3), end: shiftLocalDateStr(center, 2) } : null;
+    }
+
+    function isIconActiveOn(icon, dateStr) {
+      if (icon.type === 'always') return true;
+      if (icon.type === 'once') return dateStr >= icon.start && dateStr <= icon.end;
+      if (icon.type === 'yearly') {
+        const md = dateStr.slice(5);
+        const s = icon.start.slice(5);
+        const e = icon.end.slice(5);
+        return s <= e ? (md >= s && md <= e) : (md >= s || md <= e); // 12.28~1.5처럼 해를 넘기는 기간도 처리
+      }
+      const range = getHolidayIconRange(icon.type, parseInt(dateStr.slice(0, 4), 10));
+      return Boolean(range && dateStr >= range.start && dateStr <= range.end);
+    }
+
+    // 기간이 정해진 아이콘이 '항상'보다 먼저, 같은 조건이면 나중에 저장한 것이 먼저
+    function getActiveIcon(dateStr = formatDate(new Date())) {
+      const rank = i => (i.type === 'always' ? 0 : 1);
+      return getAllIcons().filter(i => isIconActiveOn(i, dateStr))
+        .sort((a, b) => rank(b) - rank(a) || b.updatedAt - a.updatedAt)[0] || null;
+    }
+
+    function applyActiveIcon() {
+      const icon = getActiveIcon();
+      const key = icon ? `${icon.id}:${icon.updatedAt}` : '';
+      if (key === shownIconId) return;
+      shownIconId = key;
+      const img = document.getElementById('familyCustomImg');
+      if (icon) img.src = icon.image;
+      else img.removeAttribute('src');
+      img.classList.toggle('fx-hidden', !icon);
+      document.getElementById('familyCustomSvg').style.visibility = icon ? 'hidden' : '';
+      const favicon = document.querySelector('link[rel="icon"]');
+      if (favicon) favicon.href = icon ? icon.image : DEFAULT_FAVICON;
+      renderLockLogo();
+    }
+
+    function renderLockLogo() {
+      const slot = document.getElementById('floatingLockLogoSlot');
+      const icon = getActiveIcon();
+      slot.style.position = 'relative';
+      slot.innerHTML = '';
+      if (icon) {
+        const img = document.createElement('img');
+        img.src = icon.image;
+        img.alt = '우리 가족';
+        img.className = 'logo-img';
+        slot.appendChild(img);
+        return;
+      }
+      const cloned = document.getElementById('familyCustomSvg').cloneNode(true);
+      cloned.removeAttribute('id');
+      cloned.style.visibility = '';
+      cloned.setAttribute('class', 'w-16 h-16');
+      slot.appendChild(cloned);
+    }
+
+    function describeIconPeriod(icon) {
+      const md = ds => formatMonthDay(Number(ds.slice(5, 7)), Number(ds.slice(8, 10)));
+      if (icon.type === 'always') return '항상';
+      if (icon.type === 'yearly') return `매년 ${md(icon.start)} ~ ${md(icon.end)}`;
+      if (icon.type === 'once') return `${formatShortDate(icon.start)} ~ ${formatShortDate(icon.end)}`;
+      const today = formatDate(new Date());
+      const year = parseInt(today.slice(0, 4), 10);
+      let range = getHolidayIconRange(icon.type, year);
+      if (range && range.end < today) range = getHolidayIconRange(icon.type, year + 1);
+      return `매년 ${icon.type === 'seollal' ? '설날' : '추석'}${range ? ` (다음: ${formatShortDate(range.start)} ~ ${formatShortDate(range.end)})` : ''}`;
+    }
+
+    function openIconModal() {
+      requireAuth(() => {
+        showIconList();
+        setModalVisible('iconModal', true);
+      });
+    }
+
+    function closeIconModal() {
+      setModalVisible('iconModal', false);
+      iconEdit = null;
+    }
+
+    function showIconList() {
+      iconEdit = null;
+      document.getElementById('iconModalTitle').innerText = '앱 아이콘';
+      document.getElementById('iconListView').classList.remove('fx-hidden');
+      document.getElementById('iconEditView').classList.add('fx-hidden');
+      renderIconList();
+    }
+
+    function renderIconList() {
+      const active = getActiveIcon();
+      const isXmasOff = serverIcons.some(i => i.id === XMAS_ICON_ID && i.type === 'off');
+      const rows = getAllIcons().map(icon => `
+        <div class="fx-box att-row" style="padding:7px 9px;margin-bottom:6px">
+          <img class="icon-tile" src="${icon.image}" alt="">
+          <div style="flex:1;min-width:0">
+            <p class="att-name fx-text">${escapeHtml(icon.name || '이름 없음')}</p>
+            <p class="fx-label" style="line-height:1.4">${describeIconPeriod(icon)}</p>
+          </div>
+          ${active && active.id === icon.id ? '<span class="icon-now">사용 중</span>' : ''}
+          ${icon.builtin
+            ? '<button type="button" class="fx-btn" onclick="setXmasIconOff(true)">끄기</button>'
+            : `<button type="button" class="att-x" style="color:#818cf8" onclick="editSavedIcon('${icon.id}')" aria-label="아이콘 수정"><i class="fa-solid fa-pen text-[11px]"></i></button>
+               <button type="button" class="att-x" onclick="deleteSavedIcon('${icon.id}')" aria-label="아이콘 삭제"><i class="fa-solid fa-trash-can text-[11px]"></i></button>`}
+        </div>`);
+      rows.unshift(`
+        <div class="fx-box att-row" style="padding:7px 9px;margin-bottom:6px">
+          <span class="icon-tile" id="iconDefaultTile"></span>
+          <div style="flex:1;min-width:0"><p class="fx-text">기본 그림</p><p class="fx-label">다른 아이콘 기간이 아닐 때</p></div>
+          ${active ? '' : '<span class="icon-now">사용 중</span>'}
+        </div>`);
+      if (isXmasOff) rows.push('<button type="button" class="fx-btn" style="width:100%" onclick="setXmasIconOff(false)">크리스마스 아이콘 다시 켜기</button>');
+      document.getElementById('iconListBody').innerHTML = rows.join('');
+      const svg = document.getElementById('familyCustomSvg').cloneNode(true);
+      svg.removeAttribute('id');
+      svg.style.visibility = '';
+      svg.setAttribute('class', '');
+      svg.setAttribute('width', '40');
+      document.getElementById('iconDefaultTile').appendChild(svg);
+    }
+
+    async function runIconRequest(params, doneMsg) {
+      if (isOfflineMode || isBrowserOffline()) {
+        showToast('인터넷이 연결되어 있을 때만 바꿀 수 있습니다.', true);
+        return false;
+      }
+      try {
+        applyIconsResponse(await requestFileAction(params, 30000));
+        showToast(doneMsg);
+        return true;
+      } catch (e) {
+        showToast(e.message, true);
+        return false;
+      }
+    }
+
+    function setXmasIconOff(off) {
+      runIconRequest(off
+        ? { action: 'saveIcon', id: XMAS_ICON_ID, name: '크리스마스', type: 'off' }
+        : { action: 'deleteIcon', id: XMAS_ICON_ID },
+      off ? '크리스마스 아이콘을 껐습니다.' : '크리스마스 아이콘을 켰습니다.');
+    }
+
+    function deleteSavedIcon(id) {
+      if (!window.confirm('이 아이콘을 삭제할까요? 가족 모두의 앱에서 사라집니다.')) return;
+      runIconRequest({ action: 'deleteIcon', id }, '아이콘을 삭제했습니다.');
+    }
+
+    // ---------- 아이콘 편집 ----------
+    async function handleIconFileSelected(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        const { img } = await loadImageFromBlob(file);
+        openIconEditor({ id: `icon_${createUniqueId()}`, name: '', type: 'always', start: '', end: '' }, img, true);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function editSavedIcon(id) {
+      const icon = serverIcons.find(i => i.id === id);
+      if (!icon) return;
+      const img = new Image();
+      img.onload = () => openIconEditor(icon, img, false);
+      img.src = icon.image;
+    }
+
+    function openIconEditor(icon, img, isNew) {
+      iconEdit = { id: icon.id, img, zoom: 1, dx: 0, dy: 0, bg: '#1c2130', keepImage: isNew ? '' : icon.image };
+      const probe = document.createElement('canvas');
+      probe.width = probe.height = 1;
+      const pctx = probe.getContext('2d', { willReadFrequently: true });
+      pctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+      const [r, g, b, a] = pctx.getImageData(0, 0, 1, 1).data;
+      if (a === 255) iconEdit.bg = `rgb(${r},${g},${b})`; // 여백은 그림 모서리 색으로 채움
+
+      document.getElementById('iconModalTitle').innerText = isNew ? '새 아이콘' : '아이콘 수정';
+      document.getElementById('iconListView').classList.add('fx-hidden');
+      document.getElementById('iconEditView').classList.remove('fx-hidden');
+      // 저장된 아이콘은 작은 그림만 있으므로 이름·기간만 수정
+      ['iconAdjustBox', 'iconExportBox'].forEach(id => document.getElementById(id).classList.toggle('fx-hidden', !isNew));
+      document.getElementById('iconZoom').value = 100;
+      document.getElementById('iconName').value = icon.name || '';
+      document.getElementById('iconType').value = icon.type;
+      document.getElementById('iconStart').value = icon.start || '';
+      document.getElementById('iconEnd').value = icon.end || '';
+      syncIconPeriodUi();
+      drawIconPreviews();
+    }
+
+    function drawIconTo(canvas, size) {
+      const { img, zoom, dx, dy, bg } = iconEdit;
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const scale = size / Math.min(img.naturalWidth, img.naturalHeight) * zoom;
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (size - w) / 2 + dx * size, (size - h) / 2 + dy * size, w, h);
+      return canvas;
+    }
+
+    function drawIconPreviews() {
+      if (!iconEdit) return;
+      drawIconTo(document.getElementById('iconCanvas'), 336);
+      drawIconTo(document.getElementById('iconPrevCircle'), 112);
+      drawIconTo(document.getElementById('iconPrevTab'), 48);
+    }
+
+    // 그림이 틀 밖으로 완전히 밀려나지 않게 이동 범위를 제한
+    function clampIconOffset() {
+      const { img, zoom } = iconEdit;
+      const min = Math.min(img.naturalWidth, img.naturalHeight);
+      const limit = len => Math.abs(len / min * zoom - 1) / 2;
+      const lx = limit(img.naturalWidth);
+      const ly = limit(img.naturalHeight);
+      iconEdit.dx = Math.max(-lx, Math.min(lx, iconEdit.dx));
+      iconEdit.dy = Math.max(-ly, Math.min(ly, iconEdit.dy));
+    }
+
+    function setIconZoom(value) {
+      if (!iconEdit) return;
+      iconEdit.zoom = Number(value) / 100;
+      clampIconOffset();
+      drawIconPreviews();
+    }
+
+    function initIconDrag() {
+      const wrap = document.getElementById('iconCanvasWrap');
+      let last = null;
+      wrap.addEventListener('pointerdown', e => {
+        if (!iconEdit || iconEdit.keepImage) return;
+        last = { x: e.clientX, y: e.clientY };
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (!last || !iconEdit) return;
+        iconEdit.dx += (e.clientX - last.x) / wrap.clientWidth;
+        iconEdit.dy += (e.clientY - last.y) / wrap.clientHeight;
+        last = { x: e.clientX, y: e.clientY };
+        clampIconOffset();
+        drawIconPreviews();
+      });
+      ['pointerup', 'pointercancel'].forEach(t => wrap.addEventListener(t, () => { last = null; }));
+    }
+
+    function readIconForm() {
+      return {
+        type: document.getElementById('iconType').value,
+        start: document.getElementById('iconStart').value,
+        end: document.getElementById('iconEnd').value
+      };
+    }
+
+    function syncIconPeriodUi() {
+      const form = readIconForm();
+      const needsDates = form.type === 'yearly' || form.type === 'once';
+      document.getElementById('iconDateRow').classList.toggle('fx-hidden', !needsDates);
+      let hint = '';
+      if (form.type === 'yearly') hint = '연도는 무시하고 매년 같은 날짜에 나옵니다. ';
+      if (!needsDates || (form.start && form.end)) hint += describeIconPeriod(form);
+      document.getElementById('iconPeriodHint').innerText = hint;
+    }
+
+    async function saveIconFromEditor() {
+      if (!iconEdit) return;
+      const form = readIconForm();
+      const needsDates = form.type === 'yearly' || form.type === 'once';
+      if (needsDates && (!form.start || !form.end)) {
+        showToast('시작일과 종료일을 골라 주세요.', true);
+        return;
+      }
+      if (form.type === 'once' && form.end < form.start) {
+        showToast('종료일이 시작일보다 빠릅니다.', true);
+        return;
+      }
+      const image = iconEdit.keepImage || canvasToCellImage(drawIconTo(document.createElement('canvas'), 256), 0.9);
+      const btn = document.getElementById('iconSaveBtn');
+      btn.disabled = true;
+      btn.innerText = '저장 중…';
+      const ok = await runIconRequest({
+        action: 'saveIcon', id: iconEdit.id, image, ...form,
+        name: document.getElementById('iconName').value.trim() || '우리 가족 아이콘'
+      }, '아이콘을 저장했습니다.');
+      btn.disabled = false;
+      btn.innerText = '저장';
+      if (ok) showIconList();
+    }
+
+    function exportIconFile(size, name) {
+      if (!iconEdit) return;
+      drawIconTo(document.createElement('canvas'), size).toBlob(blob => { if (blob) saveBlobToDevice(blob, name); }, 'image/png');
+    }
+
+    // 화면이 뜨자마자 저장된 아이콘으로 표시 (깜빡임 방지)
+    loadIconsFromDevice();
+    applyActiveIcon();
   </script>
 </body>
 </html>
