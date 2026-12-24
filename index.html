@@ -447,8 +447,16 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     .fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: 12px; font-weight: 700; border: 1px solid #d6d3d1; color: #57534e; background: transparent; white-space: nowrap; }
     body.dark-mode .fx-btn { border-color: #2c354b; color: #cbd5e1; }
     .fx-btn-main, body.dark-mode .fx-btn-main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
-    .fx-btn-danger, body.dark-mode .fx-btn-danger { color: #f43f5e; }
     .fx-btn:disabled { opacity: .5; }
+    .wd-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .wd-btn { padding: 0; min-height: 34px; }
+    #quickFillBtn { width: 100%; margin-top: 6px; display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 13px; border: 1px dashed #6366f1; background: rgba(99, 102, 241, .1); text-align: left; }
+    #quickFillText { display: block; font-size: 12px; font-weight: 800; color: #6366f1; }
+    body.dark-mode #quickFillText { color: #a5b4fc; }
+    #quickFillTitle { display: block; font-size: 11px; font-weight: 600; color: #78716c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.dark-mode #quickFillTitle { color: #cbd5e1; }
+    .qf-go { flex: none; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 9px; background: #4f46e5; color: #fff; }
+    #bottomBars { position: fixed; left: 12px; right: 12px; bottom: calc(74px + var(--safe-bottom)); z-index: 50; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 
     .att-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; min-width: 0; }
     .att-thumb { width: 38px; height: 38px; flex: none; border-radius: 9px; object-fit: cover; background: rgba(148, 163, 184, .22); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #6366f1; overflow: hidden; }
@@ -495,8 +503,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       section > div:first-child > div:first-child > div { gap: 2px; }
       section > div:first-child > div:first-child .rounded-full.h-6 { padding-left: 4px; padding-right: 4px; }
     }
-    #uploadBar { position: fixed; left: 12px; right: 12px; bottom: calc(74px + var(--safe-bottom)); z-index: 50; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: #1c1917; border: 1px solid #44403c; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .6); }
-    #uploadBar .up-msg { flex: 1; min-width: 0; line-height: 1.45; }
+    .bottom-bar { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: #1c1917; border: 1px solid #44403c; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .6); }
+    .bottom-bar .up-msg { flex: 1; min-width: 0; line-height: 1.45; }
   </style>
 </head>
 <body class="dark-mode h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
@@ -827,13 +835,18 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         </div>
 
         <div>
-          <input type="text" id="formTitle" maxlength="100" required placeholder="일정 제목 (예: 가족 외식, 수영장, 병원)" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <input type="text" id="formTitle" maxlength="100" required oninput="updateQuickFill()" placeholder="예: 토요일 저녁 6시 외식" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button type="button" id="quickFillBtn" onclick="applyQuickFill()" class="fx-hidden">
+            <span style="flex:1;min-width:0"><span id="quickFillText"></span><span id="quickFillTitle"></span></span>
+            <span class="qf-go">채우기</span>
+          </button>
         </div>
 
         <div id="formScopeBox" class="fx-hidden">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">
-            <button type="button" id="formScopeAll" onclick="setEditScope('all')" class="fx-btn"></button>
-            <button type="button" id="formScopeOne" onclick="setEditScope('one')" class="fx-btn"></button>
+          <div style="display:flex;gap:6px">
+            <button type="button" id="formScopeAll" onclick="chooseEditScope('all')" class="fx-btn" style="flex:1;padding:0 6px"></button>
+            <button type="button" id="formScopeFuture" onclick="chooseEditScope('future')" class="fx-btn fx-hidden" style="flex:1;padding:0 6px"></button>
+            <button type="button" id="formScopeOne" onclick="chooseEditScope('one')" class="fx-btn" style="flex:1;padding:0 6px"></button>
           </div>
           <p id="formScopeHint" class="fx-label" style="margin-top:5px;line-height:1.5"></p>
         </div>
@@ -845,10 +858,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           </div>
           <div id="formEndDateBox">
             <div class="flex items-center justify-between mb-0.5 sm:mb-1">
-              <label class="block text-[10px] sm:text-[11px] font-bold text-stone-500">종료 날짜 (선택)</label>
-              <button type="button" onclick="clearFormEndDate()" class="text-[10px] font-bold text-indigo-400 hover:underline">하루만</button>
+              <label id="formEndLabel" class="block text-[10px] sm:text-[11px] font-bold text-stone-500">종료 날짜 (선택)</label>
+              <button type="button" id="formEndClearBtn" onclick="clearFormEndDate()" class="text-[10px] font-bold text-indigo-400 hover:underline">하루만</button>
             </div>
-            <input type="date" id="formEndDate" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" id="formEndDate" onchange="updateFormLunarHint()" class="w-full border border-stone-300 rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
 
@@ -868,11 +881,14 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         <div class="space-y-1 sm:space-y-1.5">
           <input type="hidden" id="formRepeatType" value="FALSE">
-          <div class="grid grid-cols-3 gap-1 sm:gap-1.5">
-            <button type="button" data-rtype="FALSE" onclick="selectFormRepeatType('FALSE')" class="form-rtype-btn py-1.5 sm:py-2 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-400 text-xs font-bold transition">일반 일정</button>
-            <button type="button" data-rtype="SOLAR" onclick="selectFormRepeatType('SOLAR')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition">🎂 양력 반복</button>
-            <button type="button" data-rtype="LUNAR" onclick="selectFormRepeatType('LUNAR')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition">🌙 음력 반복</button>
+          <div class="grid grid-cols-5 gap-1 sm:gap-1.5">
+            <button type="button" data-rtype="FALSE" onclick="selectFormRepeatType('FALSE')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">한 번</button>
+            <button type="button" data-rtype="WEEKLY" onclick="selectFormRepeatType('WEEKLY')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">매주</button>
+            <button type="button" data-rtype="MONTHLY" onclick="selectFormRepeatType('MONTHLY')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">매월</button>
+            <button type="button" data-rtype="SOLAR" onclick="selectFormRepeatType('SOLAR')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">🎂매년</button>
+            <button type="button" data-rtype="LUNAR" onclick="selectFormRepeatType('LUNAR')" class="form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">🌙음력</button>
           </div>
+          <div id="formWeekdayBox" class="wd-row fx-hidden"></div>
           <p id="formLunarHint" class="hidden text-[10px] sm:text-[11px] text-indigo-400 font-semibold px-1"></p>
         </div>
 
@@ -916,14 +932,19 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           <i class="fa-solid fa-trash-can text-sm"></i>
         </div>
         <div>
-          <h3 class="text-sm font-extrabold text-stone-900">이 일정을 삭제할까요?</h3>
+          <h3 id="deleteTitle" class="text-sm font-extrabold text-stone-900">이 일정을 삭제할까요?</h3>
           <p class="text-[11px] text-stone-500">구글 시트에서도 함께 삭제됩니다.</p>
         </div>
+      </div>
+      <div id="deleteScopeBox" class="fx-hidden" style="display:flex;gap:6px">
+        <button type="button" id="deleteScopeOne" onclick="setDeleteScope('one')" class="fx-btn" style="flex:1;padding:0 6px"></button>
+        <button type="button" id="deleteScopeFuture" onclick="setDeleteScope('future')" class="fx-btn fx-hidden" style="flex:1;padding:0 6px"></button>
+        <button type="button" id="deleteScopeAll" onclick="setDeleteScope('all')" class="fx-btn" style="flex:1;padding:0 6px"></button>
       </div>
       <div id="deletePreviewBox" class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-1 text-xs"></div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-600 hover:bg-stone-100 transition">취소</button>
-        <button type="button" onclick="confirmDeleteSchedule()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">삭제하기</button>
+        <button type="button" id="deleteConfirmBtn" onclick="confirmDeleteSchedule()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">삭제하기</button>
       </div>
     </div>
   </div>
@@ -1096,7 +1117,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
   </div>
 
   <!-- 파일 올리기 진행·실패 안내 -->
-  <div id="uploadBar" class="fx-hidden" role="status"></div>
+  <div id="bottomBars">
+    <div id="uploadBar" class="bottom-bar fx-hidden" role="status"></div>
+    <div id="undoBar" class="bottom-bar fx-hidden" role="status">
+      <span id="undoMsg" class="up-msg"></span>
+      <button type="button" onclick="undoLastDelete()" class="pv-btn">되돌리기</button>
+    </div>
+  </div>
 
   <!-- ==================== 토스트 알림 ==================== -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white border border-stone-700/80 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap">
@@ -1129,6 +1156,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     let scheduleIndexByDate = Object.create(null);
     let solarAnnivByMd = Object.create(null);
     let lunarAnnivList = [];
+    let repeatRuleList = [];
     let replayBySolarMd = Object.create(null);
     let replayByLunarMd = Object.create(null);
     const lunarDateCache = new Map();
@@ -1148,6 +1176,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     let pendingAuthCallback = null;
     let pendingDeleteScheduleId = null;
+    let deleteGroup = null;      // 삭제하려는 일정이 속한 기간 일정 묶음
+    let deleteScope = 'one';
+    let deleteRule = null;       // 반복 일정에서 누른 날: { rule, viewDate }
     let currentEditScheduleId = null;
     let currentEditViewDate = '';
     let currentOpenedId = null;  // 사용자가 실제로 연 일정 (기간 전체 수정 중에는 currentEditScheduleId가 첫날을 가리킴)
@@ -1410,6 +1441,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           persistCurrentState();
+          finalizeUndo();
         } else if (document.visibilityState === 'visible') {
           refreshOnResume();
         }
@@ -1504,6 +1536,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (modalId === 'scheduleModal') {
         if (visible) {
           document.getElementById('scheduleForm').scrollTop = 0;
+          scheduleFormSnapshot = readScheduleFormState();
           requestAnimationFrame(syncScheduleModalViewport);
         } else {
           resetScheduleModalViewport();
@@ -1655,6 +1688,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       scheduleIndexByDate = Object.create(null);
       solarAnnivByMd = Object.create(null);
       lunarAnnivList = [];
+      repeatRuleList = [];
       replayBySolarMd = Object.create(null);
       replayByLunarMd = Object.create(null);
 
@@ -1671,6 +1705,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           if (origLunar) {
             lunarAnnivList.push({ item, month: origLunar.month, day: origLunar.day });
           }
+        } else if (getRepeatRule(item)) {
+          if (isValidDateStr(item.date)) repeatRuleList.push({ item, rule: getRepeatRule(item) });
         } else {
           const ds = String(item.date || '').slice(0, 10);
           if (ds.length === 10) {
@@ -1727,6 +1763,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       initScheduleModalScrollSupport();
       initPhotoViewerSwipe();
       initIconDrag();
+      initBackButton();
       updateLockUi();
       syncPinnedViewIndicators();
       switchTab(startupView.view);
@@ -1822,8 +1859,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return Array.isArray(rows) && rows.some(r => r && r.locked);
     }
 
-    function applyServerSessionResponse(res) {
-      if (!res || typeof res !== 'object') return;
+    // 로그아웃한 뒤 늦게 도착한 응답이 다시 로그인시키지 않도록, 새 로그인(isLogin)이 아니면 로그인 중일 때만 반영
+    function applyServerSessionResponse(res, isLogin = false) {
+      if (!res || typeof res !== 'object' || (!isUnlocked && !isLogin)) return;
       if (res.sessionToken) {
         sessionToken = String(res.sessionToken).trim();
       }
@@ -1898,6 +1936,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     // 잠금 시 기기에 저장된 일정과 화면에 남은 내용을 함께 제거 (아직 전송하지 못한 변경은 유실 방지를 위해 보관)
     function purgeScheduleTraces() {
+      clearUndoBar();
       safeStorageRemove(STORAGE_KEY_SCHEDULES);
       purgeAttachmentTraces();
       offlineFallbackSnapshot = [];
@@ -1962,6 +2001,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
       if (isUnlocked) {
         if (!window.confirm('이 기기에서 로그아웃할까요?\n다시 쓰려면 입장 코드를 입력해야 합니다.')) return;
+        await finalizeUndo();
         if (pendingSyncQueue.length > 0 && !isOfflineMode) await flushPendingSyncQueue();
         if (!isUnlocked) return;
         const unsentCount = pendingSyncQueue.length;
@@ -2124,7 +2164,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           const cb = pendingAuthCallback;
           pendingAuthCallback = null;
 
-          applyServerSessionResponse(res);
+          applyServerSessionResponse(res, true);
           isInitialBootWeekAligned = false;
           loadLocalSchedules();
           hasCompletedInitialLoad = false;
@@ -2258,10 +2298,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const skippedKeys = new Set();
 
       while (isUnlocked && sessionToken) {
-        const op = pendingSyncQueue.find(q => !skippedKeys.has(q._k));
+        // 되돌리기를 기다리는 삭제(holdUntil)는 시간이 지난 뒤에만 전송
+        const op = pendingSyncQueue.find(q => !skippedKeys.has(q._k) && !(q.holdUntil > Date.now()));
         if (!op) break;
 
-        const { _k: opKey, ...payload } = op;
+        const { _k: opKey, holdUntil, ...payload } = op;
         let res;
         try {
           res = await sendActionToFamilySheet(buildSessionAuthPayload(payload), 15000);
@@ -2335,7 +2376,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const opList = (Array.isArray(ops) ? ops : [ops]).map(op => ({ ...op, _k: createUniqueId() }));
       const keys = new Set(opList.map(op => op._k));
       const isStillQueued = () => pendingSyncQueue.some(q => keys.has(q._k));
+      const hadQueued = opList.some(op => pendingSyncQueue.some(q => String(q.id) === String(op.id)));
       opList.forEach(op => enqueueOfflineMutation(op));
+      if (hadQueued) {
+        // 아직 보내지 못한 변경 위에 다시 고친 경우, 화면이 예전 내용으로 남지 않게 맞춤
+        saveLocalSchedules();
+        renderAllActiveViews(false);
+      }
 
       let result = { status: 'network', missing: new Set() };
       const isOffline = isOfflineMode || isBrowserOffline();
@@ -2354,6 +2401,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
       if (!isStillQueued()) {
         if (onlineMsg) showToast(onlineMsg);
+        // 검색 화면에서 새로 추가한 일정도 결과에 나오도록, 서버에 저장된 뒤 다시 검색
+        if (currentTab === 'search' && hasExecutedSearchQuery && opList.some(op => op.action === 'add')) {
+          invalidateSearchCache();
+          performFamilySearch();
+        }
         return;
       }
 
@@ -2497,8 +2549,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       safeStorageSet(STORAGE_KEY_EXTRA_HOLIDAYS, serialized);
       yearHolidayCache.clear();
     }
-
-    // 음력 30일 기념일: 그 달이 29일까지만 있는 해에는 29일에 표시
 
     function isLeapYear(year) {
       return new Date(year, 1, 29).getMonth() === 1;
@@ -2726,6 +2776,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         matched.push(...solarAnnivByMd['02-29'].filter(hasStarted));
       }
 
+      repeatRuleList.forEach(({ item, rule }) => {
+        if (occursOnDate(item, rule, ds)) matched.push(item);
+      });
+
       if (lunarAnnivList.length > 0) {
         const targetLunar = solarStrToLunar(ds);
         if (targetLunar && !targetLunar.isLeap) {
@@ -2827,6 +2881,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       let isAnniversary = 'FALSE';
       if (annivRaw === 'LUNAR') isAnniversary = 'LUNAR';
       else if (annivRaw === 'SOLAR' || annivRaw === 'TRUE') isAnniversary = 'SOLAR';
+      else if (parseRepeatRule(annivRaw)) isAnniversary = buildRepeatRule(parseRepeatRule(annivRaw));
 
       const fallbackId = `${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`;
       return {
@@ -2949,7 +3004,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const cacheStart = shiftLocalDateStr(win.todayStr, -45);
         const cacheEnd = shiftLocalDateStr(win.todayStr, 90);
         const slimSnapshot = schedules.filter(it =>
-          isRecurringAnniversaryItem(it) || (it.date >= cacheStart && it.date <= cacheEnd)
+          isRecurringItem(it) || (it.date >= cacheStart && it.date <= cacheEnd)
         ).slice(0, 1000);
         offlineFallbackSnapshot = slimSnapshot;
         const serialized = JSON.stringify(slimSnapshot);
@@ -3235,7 +3290,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (currentTab !== 'week' && currentTab !== 'month') return false;
       const visible = getActiveVisibleDateWindow();
       return items.some(it =>
-        isRecurringAnniversaryItem(it) ||
+        isRecurringItem(it) ||
         (it.date >= visible.start && it.date <= visible.end) ||
         (it.date && visible.start.slice(5, 10) <= it.date.slice(5, 10) && it.date.slice(5, 10) <= visible.end.slice(5, 10))
       );
@@ -3274,6 +3329,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             startDate: startStr,
             endDate: endStr
           }, 15000);
+          if (!isUnlocked) return;
           const rows = getResponseRows(res);
           if (isServerAuthRejected(res, rows)) {
             handleReauthRequired(res && res.message ? res.message : '세션이 만료되어 다시 인증해 주세요.', true);
@@ -3283,7 +3339,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           const changed = upsertLoadedSchedules(rows, requestSeq);
           const removed = removeSchedulesMissingOnServer(
             collectRowIds(rows),
-            it => !isRecurringAnniversaryItem(it) && it.date >= startStr && it.date <= endStr,
+            it => !isRecurringItem(it) && it.date >= startStr && it.date <= endStr,
             requestSeq
           );
           if (requestGeneration === syncGeneration) markDateRangeLoaded(startStr, endStr);
@@ -3397,7 +3453,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           if (isCompleteSnapshot && offset === expectedTotal) {
             const removed = removeSchedulesMissingOnServer(
               seenIds,
-              it => !isRecurringAnniversaryItem(it) && it.date >= bgWinStart && it.date <= bgWinEnd &&
+              it => !isRecurringItem(it) && it.date >= bgWinStart && it.date <= bgWinEnd &&
                 !(it.date >= excludeRange.start && it.date <= excludeRange.end),
               requestSeq
             );
@@ -3567,6 +3623,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           memoryDates: getMemoryDates(initWin.todayStr).join(',')
         }, 15000);
 
+        if (!isUnlocked) return; // 기다리는 사이 로그아웃함
+
         const wasOffline = isOfflineMode;
         isOfflineMode = false;
         if (pendingSyncQueue.length === 0) stopOfflineReconnectWatcher();
@@ -3581,6 +3639,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         applyServerSessionResponse(raw);
         applyExtraHolidaysFromServer(raw && raw.extraHolidays);
+        safeStorageSet(STORAGE_KEY_API_VERSION, String((raw && raw.apiVersion) || 0));
         knownChangeRev = raw && raw.changeRev !== undefined ? String(raw.changeRev) : null;
         applyAttachmentsFromServer(raw && raw.attachments, attachSeq);
         refreshIconsIfChanged(raw ? raw.iconsRev : undefined);
@@ -3589,7 +3648,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         upsertLoadedSchedules(rows, requestSeq);
         removeSchedulesMissingOnServer(
           collectRowIds(rows),
-          it => isRecurringAnniversaryItem(it) || (it.date >= initWin.startDate && it.date <= initWin.endDate),
+          it => isRecurringItem(it) || (it.date >= initWin.startDate && it.date <= initWin.endDate),
           requestSeq
         );
         markDateRangeLoaded(initWin.startDate, initWin.endDate);
@@ -3616,6 +3675,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           }
         }, 60);
       } catch (err) {
+        if (!isUnlocked) return;
         if (!hasCompletedInitialLoad) {
           if (offlineFallbackSnapshot.length > 0) {
             upsertLoadedSchedules(offlineFallbackSnapshot);
@@ -3791,9 +3851,16 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return m ? m[1].trim() : '';
     }
 
+    // 매주·매월 반복 일정은 같은 번호가 여러 날에 나오므로, 누른 날의 카드만 펼침
+    function getExpandKey(item, dateStr) {
+      return getRepeatRule(item) ? `${item.id}@${dateStr}` : String(item.id);
+    }
+
     function renderScheduleCardHtml(item, timingMeta, viewDateStr = '') {
       const sid = String(item.id);
-      const isExpanded = expandedScheduleIds.has(sid);
+      const expandKey = getExpandKey(item, viewDateStr);
+      const isExpanded = expandedScheduleIds.has(expandKey);
+      const repeatRule = getRepeatRule(item);
       const isPast = timingMeta && timingMeta.pastIds && timingMeta.pastIds.has(sid);
       const isNext = timingMeta && timingMeta.nextId === sid;
       const hasMemo = Boolean(item.memo && item.memo.trim());
@@ -3805,6 +3872,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         annivTag = `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[9px] font-bold shrink-0">🎂</span>`;
       } else if (anniv === 'LUNAR') {
         annivTag = `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 text-[9px] font-bold shrink-0">🌙</span>`;
+      } else if (repeatRule) {
+        annivTag = `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 text-[9px] font-bold shrink-0">${repeatRule.type === 'WEEKLY' ? '매주' : '매월'}</span>`;
       }
 
       const rowClasses = [
@@ -3852,7 +3921,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
 
       return `
-        <div onclick="toggleScheduleExpand('${sid}')" class="${rowClasses}">
+        <div onclick="toggleScheduleExpand('${expandKey}')" class="${rowClasses}">
           <div class="flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
               ${renderMemberBadgesHtml(item.member, true)}
@@ -3867,7 +3936,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
               <button type="button" onclick="openEditScheduleModal('${sid}', '${viewDateStr}')" title="수정" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-indigo-400 hover:bg-stone-200/50 flex items-center justify-center transition">
                 <i class="fa-solid fa-pen text-[10px]"></i>
               </button>
-              <button type="button" onclick="requestDeleteSchedule('${sid}')" title="삭제" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
+              <button type="button" onclick="requestDeleteSchedule('${sid}', '${viewDateStr}')" title="삭제" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
                 <i class="fa-solid fa-trash-can text-[10px]"></i>
               </button>
             </div>
@@ -4168,13 +4237,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const annivInfo = isRecurringAnniversaryItem(item) ? getAnniversaryInfo(item) : null;
       const dateLabel = annivInfo
         ? `${annivInfo.isLunar ? '🌙 매년 음력' : '🎂 매년'} ${annivInfo.shortDate}`
-        : formatShortDate(item.date);
+        : (getRepeatRule(item) ? `${describeRepeatRule(getRepeatRule(item), item.date)} · 다음 ${formatShortDate(getUpcomingDate(item))}` : formatShortDate(item.date));
       return `
         <div class="rounded-2xl border border-stone-200/80 bg-stone-50/60 p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
               ${renderMemberBadgesHtml(item.member, true)}
-              <button type="button" onclick="jumpToDateInMonth('${annivInfo ? annivInfo.nextSolar : item.date}')" title="달력에서 보기" class="text-[11px] font-bold text-indigo-400 hover:underline">${dateLabel} ↗</button>
+              <button type="button" onclick="jumpToDateInMonth('${getUpcomingDate(item)}')" title="달력에서 보기" class="text-[11px] font-bold text-indigo-400 hover:underline">${dateLabel} ↗</button>
               ${item.time ? `<span class="schedule-time-label text-[10px] font-bold">${formatKoreanTime(item.time)}</span>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -4670,7 +4739,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       memoriesByDate.forEach((items, date) => {
         memoriesByDate.set(date, items.flatMap(it => {
           if (String(it.id) !== String(updated.id)) return [it];
-          return it.date === updated.date && !isRecurringAnniversaryItem(updated) ? [updated] : [];
+          return it.date === updated.date && !isRecurringItem(updated) ? [updated] : [];
         }));
       });
     }
@@ -4871,20 +4940,29 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function clearFormEndDate() {
       const el = document.getElementById('formEndDate');
       if (el) el.value = '';
+      updateFormLunarHint();
     }
 
     // 종료 날짜는 등록과 수정 모두에서 사용. 매년 반복이거나 기간 일정의 '이 날만' 수정일 때만 숨김
     function updateEndDateVisibility() {
-      const isOneDayOfGroup = Boolean(currentEditScheduleId && editGroup && editScope === 'one');
-      const usable = document.getElementById('formRepeatType').value === 'FALSE' && !isOneDayOfGroup;
+      const type = document.getElementById('formRepeatType').value;
+      const isRepeat = type === 'WEEKLY' || type === 'MONTHLY';
+      const isOneDay = Boolean(currentEditScheduleId && ((editGroup && editScope === 'one') || (editRule && editRule.scope === 'one')));
+      const usable = isRepeat || (type === 'FALSE' && !isOneDay);
       document.getElementById('formEndDateBox').classList.toggle('hidden', !usable);
       document.getElementById('formDateRow').classList.toggle('grid-cols-2', usable);
       document.getElementById('formDateLabel').innerText = usable ? '시작 날짜' : '날짜';
+      document.getElementById('formEndLabel').innerText = isRepeat ? '반복 종료 (선택)' : '종료 날짜 (선택)';
+      document.getElementById('formEndClearBtn').innerText = isRepeat ? '계속' : '하루만';
     }
 
     function selectFormRepeatType(rtype) {
       if (rtype !== 'FALSE' && currentEditScheduleId && editGroup && editScope === 'all') {
-        showToast("기간 일정은 '이 날만'을 고른 뒤 매년 반복으로 바꿀 수 있습니다.", true);
+        showToast("기간 일정은 '이 날만'을 고른 뒤 반복으로 바꿀 수 있습니다.", true);
+        return;
+      }
+      if (rtype !== 'FALSE' && editRule && editRule.scope === 'one') {
+        showToast("반복 설정은 '이 날부터'나 '전체'를 고른 뒤 바꿀 수 있습니다.", true);
         return;
       }
       const input = document.getElementById('formRepeatType');
@@ -4892,8 +4970,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       document.querySelectorAll('.form-rtype-btn').forEach(btn => {
         const isSel = btn.dataset.rtype === rtype;
         btn.className = isSel
-          ? 'form-rtype-btn py-1.5 sm:py-2 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-400 text-xs font-bold transition'
-          : 'form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition';
+          ? 'form-rtype-btn py-1.5 sm:py-2 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-400 text-xs font-bold transition whitespace-nowrap'
+          : 'form-rtype-btn form-chip-idle py-1.5 sm:py-2 rounded-xl text-xs font-bold transition whitespace-nowrap';
       });
       updateEndDateVisibility();
       updateFormLunarHint();
@@ -4904,6 +4982,15 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const dateVal = document.getElementById('formDate')?.value || '';
       const hint = document.getElementById('formLunarHint');
       if (!hint) return;
+      syncWeekdayUi();
+
+      if ((rtype === 'WEEKLY' || rtype === 'MONTHLY') && isValidDateStr(dateVal)) {
+        const rule = parseRepeatRule(getFormRepeatValue([]));
+        const monthEndNote = rtype === 'MONTHLY' && Number(dateVal.slice(8)) > 28 ? ' 그 날짜가 없는 달은 마지막 날에 표시됩니다.' : '';
+        hint.classList.remove('hidden');
+        hint.innerText = `🔁 ${describeRepeatRule(rule, dateVal)}${rule.until ? ` · ${formatShortDate(rule.until)}까지` : ' 계속'} 반복됩니다.${monthEndNote}`;
+        return;
+      }
 
       if (rtype === 'LUNAR' && dateVal.length === 10) {
         const lunar = solarStrToLunar(dateVal);
@@ -4936,12 +5023,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         applyFormMemberSelection(selectedMemberFilter !== 'All' ? [selectedMemberFilter] : ['가족']);
         document.getElementById('formTitle').value = '';
         document.getElementById('formDate').value = defaultDate || selectedDateStr || formatDate(new Date());
-        document.getElementById('formEndDate').value = '';
         setQuickFormTime('');
-        selectFormRepeatType('FALSE');
+        fillFormRepeat('FALSE', false);
         document.getElementById('formMemo').value = '';
         formNewFiles = [];
         renderFormAttachments();
+        updateQuickFill();
 
         setModalVisible('scheduleModal', true);
         setTimeout(() => document.getElementById('formTitle')?.focus(), 60);
@@ -4952,13 +5039,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       applyFormMemberSelection(target.member);
       document.getElementById('formTitle').value = target.title || '';
       document.getElementById('formDate').value = target.date || formatDate(new Date());
-      document.getElementById('formEndDate').value = '';
       setQuickFormTime(target.time || '');
-      const anniv = String(target.isAnniversary || 'FALSE').toUpperCase();
-      selectFormRepeatType(anniv === 'TRUE' ? 'SOLAR' : (anniv === 'SOLAR' || anniv === 'LUNAR' ? anniv : 'FALSE'));
+      fillFormRepeat(target.isAnniversary, Boolean(currentEditScheduleId));
       document.getElementById('formMemo').value = target.memo || '';
       formNewFiles = [];
       renderFormAttachments();
+      updateQuickFill();
     }
 
     // ---------- 기간 일정 수정 ----------
@@ -4976,7 +5062,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     function getPeriodRange(item) {
-      const p = isRecurringAnniversaryItem(item) || !isValidDateStr(item.date) ? null : parsePeriodTitle(item.title);
+      const p = isRecurringItem(item) || !isValidDateStr(item.date) ? null : parsePeriodTitle(item.title);
       if (!p) return null;
       const start = shiftLocalDateStr(item.date, 1 - p.index);
       return { ...p, start, end: shiftLocalDateStr(start, p.total - 1) };
@@ -4993,7 +5079,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         const title = `${range.base} (${i + 1}/${range.total})`;
         const found = date === item.date
           ? [item]
-          : schedules.filter(it => it.date === date && it.title === title && !isRecurringAnniversaryItem(it));
+          : schedules.filter(it => it.date === date && it.title === title && !isRecurringItem(it));
         const best = found.find(it => createdAt(it.id) === createdAt(item.id)) || found.find(it => it.member === item.member) || found[0];
         if (best) items.push(best);
       }
@@ -5006,7 +5092,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       editGroup = null;
       editScope = 'one';
       editBaseline = null;
+      editRule = null;
       currentOpenedId = null;
+      document.getElementById('formScopeFuture').classList.add('fx-hidden');
       document.getElementById('formScopeBox').classList.add('fx-hidden');
     }
 
@@ -5121,18 +5209,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const uploadId = finalItems.some(it => it.id === currentEditScheduleId) ? currentEditScheduleId : finalItems[0].id;
       const openedNow = finalItems.find(it => it.id === String(currentOpenedId));
 
-      edited.forEach(it => {
-        updateMemoriesAfterEdit(it);
-        if (searchResultMapById.has(it.id)) searchResultMapById.set(it.id, it);
-        const idx = currentSearchResults.findIndex(x => String(x.id) === it.id);
-        if (idx !== -1) currentSearchResults[idx] = it;
-      });
-      upsertLoadedSchedules([...edited, ...added]);
-      removed.forEach(it => {
-        removeLoadedScheduleById(it.id);
-        removeAttachmentLocally(a => a.scheduleId === String(it.id));
-      });
-      invalidateSearchCache();
+      applyScheduleChanges(edited, added, removed.map(it => String(it.id)));
       selectSavedDate(openedNow ? openedNow.date : newStart);
       closeScheduleModal();
       if (currentTab === 'search' && hasExecutedSearchQuery) performFamilySearch();
@@ -5152,19 +5229,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
     function openEditScheduleModal(id, viewDateStr = '') {
       requireAuth(async () => {
-        let target = findKnownScheduleById(id);
-        if (!target) return;
-
-        let group = findPeriodGroup(target);
-        if (group && group.unknown && !isOfflineMode) {
-          // 검색으로 찾은 먼 날짜 등: 같은 기간의 나머지 날을 먼저 받아옴
-          showToast('기간 일정을 확인하는 중입니다…');
-          const range = getPeriodRange(target);
-          await ensureDateRangeLoaded(range.start, range.end);
-          target = findKnownScheduleById(id);
-          if (!target || !isUnlocked) return;
-          group = findPeriodGroup(target);
-        }
+        if (!findKnownScheduleById(id)) return;
+        const group = await resolvePeriodGroup(id);
+        const target = findKnownScheduleById(id);
+        if (!target || !isUnlocked) return;
 
         resetEditGroup();
         editGroup = group;
@@ -5181,7 +5249,11 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
 
         populateScheduleForm(target);
         editBaseline = readFormContent();
-        if (group && !group.unknown) setEditScope('all');
+        const rule = getRepeatRule(target);
+        if (rule && isValidDateStr(viewDateStr) && occursOnDate(target, rule, viewDateStr)) {
+          editRule = { item: target, rule, viewDate: viewDateStr, scope: 'one' };
+          setRuleScope('one');
+        } else if (group && !group.unknown) setEditScope('all');
         else if (group) showToast('나머지 날짜를 확인하지 못해 이 날만 수정할 수 있습니다.', true);
         setModalVisible('scheduleModal', true);
       });
@@ -5218,9 +5290,9 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const target = findKnownScheduleById(id);
       if (!target) return;
 
-      const baseDateStr = !isRecurringAnniversaryItem(target)
+      const baseDateStr = !isRecurringItem(target)
         ? target.date
-        : (isValidDateStr(viewDateStr) ? viewDateStr : getAnniversaryInfo(target).nextSolar);
+        : (isValidDateStr(viewDateStr) ? viewDateStr : getUpcomingDate(target));
       const nextD = parseLocalDateStr(baseDateStr);
       nextD.setDate(nextD.getDate() + 7);
       const nextDateStr = formatDate(nextD);
@@ -5267,7 +5339,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       try {
         const members = getSelectedFormMembers().join(',');
         const title = document.getElementById('formTitle').value.trim();
-        const startDateStr = document.getElementById('formDate').value;
+        let startDateStr = document.getElementById('formDate').value;
         const endDateStr = document.getElementById('formEndDate').value;
         const timeStr = getFormTimeValue();
         const repeatType = document.getElementById('formRepeatType').value || 'FALSE';
@@ -5276,6 +5348,26 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         if (!title || !startDateStr) {
           showToast(title ? '날짜를 골라 주세요.' : '일정 제목을 입력해 주세요.', true);
           document.getElementById(title ? 'formDate' : 'formTitle').focus();
+          return;
+        }
+
+        const repeatValue = getFormRepeatValue();
+        if (repeatType === 'WEEKLY' || repeatType === 'MONTHLY') {
+          if (Number(safeStorageGet(STORAGE_KEY_API_VERSION) || 0) < REPEAT_API_VERSION) {
+            showToast('매주·매월 반복은 서버(code.gs)를 새 버전으로 배포해야 쓸 수 있습니다.', true);
+            return;
+          }
+          const first = findNextOccurrence({ date: startDateStr, isAnniversary: repeatValue }, startDateStr);
+          if (!first) {
+            showToast('반복 종료 날짜 안에 해당하는 날이 없습니다.', true);
+            return;
+          }
+          startDateStr = first;
+        }
+
+        if (currentEditScheduleId && editRule) {
+          const skip = editRule.scope === 'future' ? formRuleSkip.filter(d => d >= startDateStr) : formRuleSkip;
+          saveRuleEdit({ title, date: startDateStr, member: members, memo: memoStr, time: timeStr, isAnniversary: getFormRepeatValue(skip) }, takeFormNewFiles());
           return;
         }
 
@@ -5312,7 +5404,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             member: members,
             memo: memoStr,
             time: timeStr,
-            isAnniversary: repeatType
+            isAnniversary: repeatValue
           };
           const previous = findKnownScheduleById(currentEditScheduleId);
           scheduleMapById.set(String(currentEditScheduleId), updated);
@@ -5326,7 +5418,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           invalidateSearchCache();
           const isSameAnniversary = repeatType !== 'FALSE' && previous && previous.date === startDateStr && isValidDateStr(currentEditViewDate);
           if (repeatType === 'FALSE') selectSavedDate(startDateStr);
-          else selectSavedDate(isSameAnniversary ? currentEditViewDate : getAnniversaryInfo(updated).nextSolar);
+          else selectSavedDate(isSameAnniversary ? currentEditViewDate : getUpcomingDate(updated));
           closeScheduleModal();
           renderAllActiveViews(false);
 
@@ -5358,12 +5450,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           member: members,
           memo: memoStr,
           time: timeStr,
-          isAnniversary: repeatType
+          isAnniversary: repeatValue
         }));
 
         upsertLoadedSchedules(createdItems);
         invalidateSearchCache();
-        selectSavedDate(repeatType === 'FALSE' ? startDateStr : getAnniversaryInfo(createdItems[0]).nextSolar);
+        selectSavedDate(getUpcomingDate(createdItems[0]));
         closeScheduleModal();
         if (currentTab === 'search' && hasExecutedSearchQuery) performFamilySearch();
         else renderAllActiveViews(false);
@@ -5379,51 +5471,114 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }
     }
 
-    function requestDeleteSchedule(id) {
-      requireAuth(() => {
+    // 기간 일정이면 묶음을 반환. 먼 날짜라 나머지 날을 아직 받지 않았으면 먼저 받아옴
+    async function resolvePeriodGroup(id) {
+      let group = findPeriodGroup(findKnownScheduleById(id));
+      if (group && group.unknown && !isOfflineMode) {
+        showToast('기간 일정을 확인하는 중입니다…');
+        const range = getPeriodRange(findKnownScheduleById(id));
+        await ensureDateRangeLoaded(range.start, range.end);
         const target = findKnownScheduleById(id);
-        if (!target) return;
+        group = target ? findPeriodGroup(target) : null;
+      }
+      return group;
+    }
+
+    function requestDeleteSchedule(id, viewDateStr = '') {
+      requireAuth(async () => {
+        if (!findKnownScheduleById(id)) return;
+        const group = await resolvePeriodGroup(id);
+        const target = findKnownScheduleById(id);
+        if (!target || !isUnlocked) return;
         pendingDeleteScheduleId = String(id);
-        const box = document.getElementById('deletePreviewBox');
-        if (box) {
-          box.innerHTML = `
-            <div class="flex items-center gap-1.5">
-              ${renderMemberBadgesHtml(target.member, true)}
-              <span class="font-bold text-stone-600">${formatShortDate(target.date)}</span>
-              ${target.time ? `<span class="text-indigo-400 font-bold">${formatKoreanTime(target.time)}</span>` : ''}
-            </div>
-            <p class="font-extrabold text-stone-800 pt-0.5">${escapeHtml(target.title)}</p>
-            ${getAttachments(id).length ? `<p class="font-bold text-rose-500">첨부 파일 ${getAttachments(id).length}개도 함께 삭제됩니다.</p>` : ''}
-          `;
-        }
+        deleteGroup = group && !group.unknown ? group : null;
+        const rule = getRepeatRule(target);
+        deleteRule = rule && isValidDateStr(viewDateStr) && occursOnDate(target, rule, viewDateStr) ? { rule, viewDate: viewDateStr } : null;
+        const shownDate = deleteRule ? viewDateStr : target.date;
+        document.getElementById('deleteScopeBox').classList.toggle('fx-hidden', !deleteGroup && !deleteRule);
+        document.getElementById('deleteScopeFuture').classList.toggle('fx-hidden', !deleteRule);
+        document.getElementById('deleteScopeOne').innerText = deleteRule ? '이 날만' : `이 날만 (${formatMonthDay(Number(shownDate.slice(5, 7)), Number(shownDate.slice(8, 10)))})`;
+        document.getElementById('deleteScopeFuture').innerText = '이 날부터';
+        document.getElementById('deleteScopeAll').innerText = deleteRule ? '전체' : `기간 전체 (${deleteGroup ? deleteGroup.items.length : 0}일)`;
+        setDeleteScope(rule && !deleteRule ? 'all' : 'one'); // 실수로 전부 지우지 않도록 '이 날만'이 기본
         setModalVisible('deleteConfirmModal', true);
       });
     }
 
+    function getDeleteTargets() {
+      if (deleteGroup && deleteScope === 'all') return deleteGroup.items;
+      const target = findKnownScheduleById(pendingDeleteScheduleId);
+      return target ? [target] : [];
+    }
+
+    function setDeleteScope(scope) {
+      deleteScope = scope;
+      ['one', 'future', 'all'].forEach(key => {
+        document.getElementById(`deleteScope${key === 'one' ? 'One' : (key === 'future' ? 'Future' : 'All')}`).classList.toggle('fx-btn-main', key === scope);
+      });
+      const items = getDeleteTargets();
+      if (items.length === 0) return;
+      const first = items[0];
+      const rule = getRepeatRule(first);
+      const isGroupAll = Boolean(deleteGroup && scope === 'all');
+      const keepsRepeat = Boolean(deleteRule && buildRuleAfterDelete());
+      const fileCount = keepsRepeat ? 0 : items.reduce((n, it) => n + getAttachments(it.id).length, 0);
+
+      let dateText = formatShortDate(deleteRule ? deleteRule.viewDate : first.date);
+      if (isGroupAll) dateText = `${formatShortDate(first.date)} ~ ${formatShortDate(items[items.length - 1].date)}`;
+      else if (rule && scope === 'all') dateText = `${describeRepeatRule(rule, first.date)} 전체`;
+      else if (rule && scope === 'future') dateText = `${dateText}부터 모두`;
+
+      let title = '이 일정을 삭제할까요?';
+      let button = '삭제하기';
+      if (isGroupAll) {
+        title = `${items.length}일 일정을 모두 삭제할까요?`;
+        button = `${items.length}일 모두 삭제`;
+      } else if (rule) {
+        title = { one: '이 날만 쉴까요?', future: '이 날부터 반복을 끝낼까요?', all: '반복 일정을 모두 삭제할까요?' }[scope];
+        button = { one: '이 날만 삭제', future: '이후 모두 삭제', all: '전체 삭제' }[scope];
+      }
+      document.getElementById('deleteTitle').innerText = title;
+      document.getElementById('deleteConfirmBtn').innerText = button;
+      document.getElementById('deletePreviewBox').innerHTML = `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${renderMemberBadgesHtml(first.member, true)}
+          <span class="font-bold text-stone-600">${dateText}</span>
+          ${!isGroupAll && first.time ? `<span class="text-indigo-400 font-bold">${formatKoreanTime(first.time)}</span>` : ''}
+        </div>
+        <p class="font-extrabold text-stone-800 pt-0.5">${escapeHtml(isGroupAll ? deleteGroup.base : first.title)}</p>
+        ${fileCount ? `<p class="font-bold text-rose-500">첨부 파일 ${fileCount}개도 함께 삭제됩니다.</p>` : ''}
+      `;
+    }
+
+    // 반복 일정에서 '이 날만' 또는 '이 날부터' 지운 뒤 남는 일정. 남는 날이 없으면 null
+    function buildRuleAfterDelete() {
+      const item = findKnownScheduleById(pendingDeleteScheduleId);
+      if (!deleteRule || !item || deleteScope === 'all') return null;
+      const { rule, viewDate } = deleteRule;
+      const nextRule = deleteScope === 'one'
+        ? { ...rule, skip: [...rule.skip, viewDate] }
+        : { ...rule, until: shiftLocalDateStr(viewDate, -1), skip: rule.skip.filter(d => d < viewDate) };
+      const next = { ...item, id: String(item.id), isAnniversary: buildRepeatRule(nextRule) };
+      return findNextOccurrence(next, item.date) ? next : null;
+    }
+
     function closeDeleteConfirm() {
       pendingDeleteScheduleId = null;
+      deleteGroup = null;
+      deleteRule = null;
       setModalVisible('deleteConfirmModal', false);
     }
 
-    async function confirmDeleteSchedule() {
+    function confirmDeleteSchedule() {
       if (!pendingDeleteScheduleId) return;
-      const targetId = pendingDeleteScheduleId;
+      const kept = buildRuleAfterDelete();
+      const message = kept && deleteScope === 'one' ? '이 날 일정을 삭제했습니다.'
+        : (kept ? '이 날부터의 반복을 삭제했습니다.' : '일정을 삭제했습니다.');
+      const targetIds = kept ? [] : getDeleteTargets().map(it => String(it.id));
       closeDeleteConfirm();
-
-      const wasInSearch = currentSearchResults.some(s => String(s.id) === String(targetId));
-      removeLoadedScheduleById(targetId);
-      removeAttachmentLocally(a => a.scheduleId === String(targetId));
-      if (wasInSearch && currentSearchTotal > 0) {
-        currentSearchTotal = Math.max(0, currentSearchTotal - 1);
-      }
-      invalidateSearchCache();
-      renderAllActiveViews(false);
-
-      await syncMutationOrQueue(
-        { action: 'delete', id: targetId },
-        '일정이 삭제되었습니다.',
-        '인터넷이 연결되면 자동으로 삭제됩니다.'
-      );
+      if (!kept && targetIds.length === 0) return;
+      commitWithUndo(kept ? [kept] : [], targetIds, targetIds.length > 1 ? `${targetIds.length}일 일정을 모두 삭제했습니다.` : message);
     }
 
     function openAnniversaryModal() {
@@ -5605,6 +5760,13 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         if (anniv === 'LUNAR') {
           const l = solarStrToLunar(item.date);
           return l ? getLunarAnniversaryDatesInYear(year, l.month, l.day).filter(ds => ds >= item.date) : [];
+        }
+        const rule = getRepeatRule(item);
+        if (rule) {
+          const dates = [];
+          const last = statsMode === 'month' ? formatDate(new Date(year, month + 1, 0)) : `${year}-12-31`;
+          for (let ds = findNextOccurrence(item, statsMode === 'month' ? `${prefix}-01` : `${year}-01-01`); ds && ds <= last; ds = findNextOccurrence(item, shiftLocalDateStr(ds, 1))) dates.push(ds);
+          return dates;
         }
         return [String(item.date || '').slice(0, 10)];
       };
@@ -6322,8 +6484,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const att = viewerItems[viewerIndex];
       if (!att) return;
       const item = findKnownScheduleById(att.scheduleId);
-      const target = item && isRecurringAnniversaryItem(item) ? getAnniversaryInfo(item).nextSolar : att.date;
-      expandedScheduleIds.add(String(att.scheduleId));
+      const target = item && isRecurringItem(item) ? getUpcomingDate(item) : att.date;
+      expandedScheduleIds.add(item ? getExpandKey(item, target) : String(att.scheduleId));
       closePhotoViewer();
       closeGalleryModal();
       jumpToDateInMonth(target);
@@ -6343,7 +6505,6 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         if (document.getElementById('photoViewer').classList.contains('hidden')) return;
         if (e.key === 'ArrowLeft') movePhotoViewer(-1);
         else if (e.key === 'ArrowRight') movePhotoViewer(1);
-        else if (e.key === 'Escape') closePhotoViewer();
       });
       window.addEventListener('beforeunload', e => {
         if (uploadJobs.length > 0) e.preventDefault();
@@ -6819,6 +6980,508 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     function exportIconFile(size, name) {
       if (!iconEdit) return;
       drawIconTo(document.createElement('canvas'), size).toBlob(blob => { if (blob) saveBlobToDevice(blob, name); }, 'image/png');
+    }
+
+    // ==================== 매주 · 매월 반복 ====================
+    // 저장 형식(G열): WEEKLY|D=24|U=2027-06-30|S=20270105,20270112  (D 요일 0~6, U 반복 종료일, S 쉬는 날)
+    const REPEAT_API_VERSION = 4;
+    const STORAGE_KEY_API_VERSION = 'family_calendar_api_version_v1';
+    const repeatRuleCache = new Map();
+
+    function parseRepeatRule(value) {
+      const text = String(value || '').trim().toUpperCase();
+      if (!/^(WEEKLY|MONTHLY)(\||$)/.test(text)) return null;
+      if (repeatRuleCache.has(text)) return repeatRuleCache.get(text);
+      const rule = { type: text.split('|')[0], days: [], until: '', skip: [] };
+      text.split('|').slice(1).forEach(part => {
+        const [key, val = ''] = part.split('=');
+        if (key === 'D') rule.days = [...new Set(val.replace(/[^0-6]/g, ''))].map(Number).sort();
+        else if (key === 'U' && isValidDateStr(val)) rule.until = val;
+        else if (key === 'S') rule.skip = val.split(',').filter(d => /^\d{8}$/.test(d)).map(d => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`);
+      });
+      repeatRuleCache.set(text, rule);
+      return rule;
+    }
+
+    function buildRepeatRule({ type, days = [], until = '', skip = [] }) {
+      const parts = [type];
+      if (type === 'WEEKLY' && days.length > 0) parts.push(`D=${[...days].sort().join('')}`);
+      if (until) parts.push(`U=${until}`);
+      if (skip.length > 0) parts.push(`S=${[...new Set(skip)].sort().map(d => d.replace(/-/g, '')).join(',')}`);
+      return parts.join('|');
+    }
+
+    function getRepeatRule(item) {
+      return parseRepeatRule(item && item.isAnniversary);
+    }
+
+    // 매년 기념일 + 매주·매월 반복 (서버가 날짜와 관계없이 항상 보내 주는 일정)
+    function isRecurringItem(item) {
+      return isRecurringAnniversaryItem(item) || Boolean(getRepeatRule(item));
+    }
+
+    function occursOnDate(item, rule, ds) {
+      if (ds < item.date || (rule.until && ds > rule.until) || rule.skip.includes(ds)) return false;
+      const d = parseLocalDateStr(ds);
+      if (rule.type === 'WEEKLY') {
+        return rule.days.length > 0 ? rule.days.includes(d.getDay()) : d.getDay() === parseLocalDateStr(item.date).getDay();
+      }
+      // 매월 31일처럼 그 날짜가 없는 달은 마지막 날에 표시
+      const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      return d.getDate() === Math.min(Number(item.date.slice(8, 10)), lastDay);
+    }
+
+    function findNextOccurrence(item, fromStr) {
+      const rule = getRepeatRule(item);
+      if (!rule || !isValidDateStr(item.date)) return '';
+      let ds = fromStr > item.date ? fromStr : item.date;
+      for (let i = 0; i < 800 && (!rule.until || ds <= rule.until); i++) {
+        if (occursOnDate(item, rule, ds)) return ds;
+        ds = shiftLocalDateStr(ds, 1);
+      }
+      return '';
+    }
+
+    // 달력에서 열어 보여줄 날짜: 반복이면 다가오는 날, 아니면 그 날짜
+    function getUpcomingDate(item) {
+      if (isRecurringAnniversaryItem(item)) return getAnniversaryInfo(item).nextSolar;
+      if (getRepeatRule(item)) return findNextOccurrence(item, formatDate(new Date())) || item.date;
+      return item.date;
+    }
+
+    function describeRepeatRule(rule, dateStr) {
+      const days = rule.days.length > 0 ? rule.days : [parseLocalDateStr(dateStr).getDay()];
+      return rule.type === 'WEEKLY' ? `매주 ${days.map(d => DAY_NAMES[d]).join('·')}` : `매월 ${Number(dateStr.slice(8, 10))}일`;
+    }
+
+    // ---------- 등록·수정 창의 반복 설정 ----------
+    let formWeekdays = [];
+    let isWeekdayTouched = false;
+    let formRuleSkip = [];
+    let editRule = null; // 반복 일정의 특정 날을 눌러 수정할 때: { item, rule, viewDate, scope }
+
+    function toggleFormWeekday(day) {
+      isWeekdayTouched = true;
+      formWeekdays = formWeekdays.includes(day) ? formWeekdays.filter(d => d !== day) : [...formWeekdays, day].sort();
+      if (formWeekdays.length === 0) isWeekdayTouched = false; // 모두 끄면 날짜의 요일로
+      updateFormLunarHint();
+    }
+
+    function syncWeekdayUi() {
+      const isWeekly = document.getElementById('formRepeatType').value === 'WEEKLY';
+      const dateVal = document.getElementById('formDate').value;
+      if (!isWeekdayTouched && isValidDateStr(dateVal)) formWeekdays = [parseLocalDateStr(dateVal).getDay()];
+      const box = document.getElementById('formWeekdayBox');
+      box.classList.toggle('fx-hidden', !isWeekly);
+      box.innerHTML = DAY_NAMES.map((name, d) =>
+        `<button type="button" onclick="toggleFormWeekday(${d})" aria-pressed="${formWeekdays.includes(d)}" class="fx-btn wd-btn ${formWeekdays.includes(d) ? 'fx-btn-main' : ''}">${name}</button>`).join('');
+    }
+
+    function getFormRepeatValue(skip = formRuleSkip) {
+      const type = document.getElementById('formRepeatType').value || 'FALSE';
+      if (type !== 'WEEKLY' && type !== 'MONTHLY') return type;
+      return buildRepeatRule({ type, days: formWeekdays, until: document.getElementById('formEndDate').value, skip });
+    }
+
+    function fillFormRepeat(repeatValue, keepSkip) {
+      const rule = parseRepeatRule(repeatValue);
+      const flag = String(repeatValue || 'FALSE').toUpperCase();
+      formWeekdays = rule ? [...rule.days] : [];
+      isWeekdayTouched = formWeekdays.length > 0;
+      formRuleSkip = rule && keepSkip ? rule.skip : [];
+      document.getElementById('formEndDate').value = rule ? rule.until : '';
+      selectFormRepeatType(rule ? rule.type : (flag === 'TRUE' ? 'SOLAR' : (flag === 'SOLAR' || flag === 'LUNAR' ? flag : 'FALSE')));
+    }
+
+    function chooseEditScope(scope) {
+      if (editRule) setRuleScope(scope);
+      else setEditScope(scope);
+    }
+
+    function setRuleScope(scope) {
+      editRule.scope = scope;
+      const { item, viewDate } = editRule;
+      document.getElementById('formDate').value = scope === 'all' ? item.date : viewDate;
+      fillFormRepeat(scope === 'one' ? 'FALSE' : item.isAnniversary, true);
+      const labels = { all: '전체', future: '이 날부터', one: '이 날만' };
+      document.getElementById('formScopeBox').classList.remove('fx-hidden');
+      [['formScopeAll', 'all'], ['formScopeFuture', 'future'], ['formScopeOne', 'one']].forEach(([id, key]) => {
+        const btn = document.getElementById(id);
+        btn.classList.remove('fx-hidden');
+        btn.innerText = labels[key];
+        btn.classList.toggle('fx-btn-main', key === scope);
+      });
+      document.getElementById('formScopeHint').innerText = {
+        one: `반복 일정 중 ${formatShortDate(viewDate)} 하루만 바뀝니다.`,
+        future: `${formatShortDate(viewDate)}부터 바뀌고, 지난 일정은 그대로 남습니다.`,
+        all: '지난 일정까지 모두 바뀝니다.'
+      }[scope];
+    }
+
+    // 여러 일정의 수정·추가·삭제를 화면과 기기에 한 번에 반영
+    function applyScheduleChanges(edited, added, removedIds) {
+      edited.forEach(it => {
+        updateMemoriesAfterEdit(it);
+        if (searchResultMapById.has(it.id)) searchResultMapById.set(it.id, it);
+        const idx = currentSearchResults.findIndex(x => String(x.id) === it.id);
+        if (idx !== -1) currentSearchResults[idx] = it;
+      });
+      upsertLoadedSchedules([...edited, ...added]);
+      removedIds.forEach(id => removeLoadedScheduleById(id));
+      if (removedIds.length > 0) removeAttachmentLocally(a => removedIds.includes(a.scheduleId));
+      invalidateSearchCache();
+    }
+
+    function saveRuleEdit(content, files) {
+      const { item, rule, viewDate, scope } = editRule;
+      const id = String(item.id);
+      const base = { id, title: item.title, date: item.date, member: item.member, memo: item.memo, time: item.time, isAnniversary: item.isAnniversary };
+      const edited = [];
+      const added = [];
+      let shown;
+
+      if (scope === 'one') {
+        const rest = { ...base, isAnniversary: buildRepeatRule({ ...rule, skip: [...rule.skip, viewDate] }) };
+        if (findNextOccurrence(rest, item.date)) {
+          shown = { ...content, id: createUniqueId() };
+          edited.push(rest);
+          added.push(shown);
+        } else {
+          shown = { ...content, id }; // 남는 반복이 없으면 이 일정 자체를 하루짜리로 바꿈
+          edited.push(shown);
+        }
+      } else {
+        const first = findNextOccurrence(item, item.date);
+        if (scope === 'future' && first && first < viewDate) {
+          added.push({ ...base, id: createUniqueId(), isAnniversary: buildRepeatRule({ ...rule, until: shiftLocalDateStr(viewDate, -1), skip: rule.skip.filter(d => d < viewDate) }) });
+        }
+        shown = { ...content, id }; // 첨부 파일은 앞으로의 일정에 남도록 원래 번호를 이어 씀
+        edited.push(shown);
+      }
+
+      applyScheduleChanges(edited, added, []);
+      const isViewKept = scope === 'all' && getRepeatRule(shown) && occursOnDate(shown, getRepeatRule(shown), viewDate);
+      selectSavedDate(isViewKept ? viewDate : (scope === 'all' ? getUpcomingDate(shown) : shown.date));
+      closeScheduleModal();
+      if (currentTab === 'search' && hasExecutedSearchQuery) performFamilySearch();
+      else renderAllActiveViews(false);
+      syncMutationOrQueue(
+        [...added.map(it => ({ action: 'add', ...it })), ...edited.map(it => ({ action: 'edit', ...it }))],
+        { one: '이 날 일정만 수정했습니다.', future: '이 날부터의 반복 일정을 수정했습니다.', all: '반복 일정을 모두 수정했습니다.' }[scope],
+        '인터넷이 연결되면 자동으로 저장됩니다.'
+      ).then(() => queueUploads(shown.id, files));
+    }
+
+    // ==================== 삭제 되돌리기 ====================
+    // 삭제는 6초 뒤에 서버로 보냄. 그 전에 앱을 닫아도 대기열에 남아 있어 다음에 열 때 처리됨
+    const UNDO_MS = 6000;
+    let undoState = null;
+
+    function commitWithUndo(edited, removedIds, message) {
+      finalizeUndo();
+      const ids = [...edited.map(it => String(it.id)), ...removedIds];
+      const snapshot = {
+        ids,
+        items: ids.map(id => findKnownScheduleById(id)).filter(Boolean),
+        queueOps: pendingSyncQueue.filter(q => ids.includes(String(q.id))),
+        attachments: removedIds.flatMap(id => getAttachments(id)),
+        memories: new Map(memoriesByDate),
+        searchResults: [...currentSearchResults],
+        searchTotal: currentSearchTotal
+      };
+      const removedFromSearch = currentSearchResults.filter(s => removedIds.includes(String(s.id))).length;
+      const ops = [...edited.map(it => ({ action: 'edit', ...it })), ...removedIds.map(id => ({ action: 'delete', id }))];
+
+      ops.forEach(op => enqueueOfflineMutation({ ...op, holdUntil: Date.now() + UNDO_MS }));
+      applyScheduleChanges(edited, [], removedIds);
+      saveLocalSchedules();
+      currentSearchTotal = Math.max(0, currentSearchTotal - removedFromSearch);
+      renderAllActiveViews(false);
+
+      undoState = { ops, snapshot, timer: setTimeout(finalizeUndo, UNDO_MS) };
+      document.getElementById('undoMsg').innerText = message;
+      document.getElementById('undoBar').classList.remove('fx-hidden');
+    }
+
+    function clearUndoBar() {
+      if (undoState) clearTimeout(undoState.timer);
+      undoState = null;
+      document.getElementById('undoBar').classList.add('fx-hidden');
+    }
+
+    function finalizeUndo() {
+      if (!undoState) return Promise.resolve();
+      const { ops } = undoState;
+      clearUndoBar();
+      return syncMutationOrQueue(ops, '', '인터넷이 연결되면 자동으로 삭제됩니다.');
+    }
+
+    function undoLastDelete() {
+      if (!undoState) return;
+      const { ids, items, queueOps, attachments, memories, searchResults, searchTotal } = undoState.snapshot;
+      clearUndoBar();
+      pendingSyncQueue = [...pendingSyncQueue.filter(q => !ids.includes(String(q.id))), ...queueOps];
+      savePendingSyncQueue();
+      items.forEach(it => {
+        markRecentMutation(String(it.id));
+        scheduleMapById.set(String(it.id), it);
+        searchResultMapById.set(String(it.id), it);
+      });
+      attachments.forEach(a => addAttachmentLocally(a));
+      memories.forEach((list, date) => memoriesByDate.set(date, list));
+      currentSearchResults = searchResults;
+      currentSearchTotal = searchTotal;
+      saveLocalSchedules();
+      invalidateSearchCache();
+      renderAllActiveViews(false);
+      showToast('되돌렸습니다.');
+      if (queueOps.length > 0 && !isOfflineMode) flushPendingSyncQueue();
+    }
+
+    // ==================== 휴대폰 '뒤로' 버튼으로 열린 창 닫기 ====================
+    const BACK_CLOSABLE_MODALS = ['photoViewer', 'iconModal', 'galleryModal', 'deleteConfirmModal', 'scheduleModal', 'familyStatsModal', 'anniversaryModal'];
+    let isBackGuardOn = false;
+    let isLeavingBackGuard = false;
+    let scheduleFormSnapshot = '';
+
+    function readScheduleFormState() {
+      return JSON.stringify([
+        ...['formTitle', 'formDate', 'formEndDate', 'formMemo', 'formRepeatType'].map(id => document.getElementById(id).value),
+        formWeekdays, formTimeSet, selectedFormMemberOrder, formNewFiles.length
+      ]);
+    }
+
+    function getTopOpenModal() {
+      return BACK_CLOSABLE_MODALS.find(id => !document.getElementById(id).classList.contains('hidden')) || '';
+    }
+
+    function closeTopModal() {
+      const top = getTopOpenModal();
+      if (top === 'photoViewer') closePhotoViewer();
+      else if (top === 'iconModal') iconEdit ? showIconList() : closeIconModal();
+      else if (top === 'galleryModal') closeGalleryModal();
+      else if (top === 'deleteConfirmModal') closeDeleteConfirm();
+      else if (top === 'familyStatsModal') closeStatsModal();
+      else if (top === 'anniversaryModal') closeAnniversaryModal();
+      else if (top === 'scheduleModal') {
+        if (readScheduleFormState() === scheduleFormSnapshot || window.confirm('작성 중인 내용이 사라집니다. 닫을까요?')) closeScheduleModal();
+      }
+      return Boolean(top);
+    }
+
+    // 창이 열려 있는 동안만 방문 기록을 한 칸 추가해 두고, '뒤로'를 누르면 앱 대신 창을 닫음
+    function syncBackGuard() {
+      if (isLeavingBackGuard) return;
+      const needed = Boolean(getTopOpenModal());
+      if (needed && !isBackGuardOn) {
+        isBackGuardOn = true;
+        history.pushState({ fcModal: true }, '');
+      } else if (!needed && isBackGuardOn) {
+        isBackGuardOn = false;
+        isLeavingBackGuard = true;
+        history.back();
+      }
+    }
+
+    function initBackButton() {
+      let timer = null;
+      const schedule = () => {
+        clearTimeout(timer);
+        timer = setTimeout(syncBackGuard, 0);
+      };
+      const observer = new MutationObserver(schedule);
+      BACK_CLOSABLE_MODALS.forEach(id => observer.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('popstate', () => {
+        if (isLeavingBackGuard) {
+          isLeavingBackGuard = false;
+        } else if (isBackGuardOn) {
+          isBackGuardOn = false;
+          closeTopModal();
+        }
+        schedule();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeTopModal();
+      });
+    }
+
+    // ==================== 말하듯 입력 ====================
+    const SPOKEN_MEMBERS = [['아빠', /아빠/], ['엄마', /엄마/], ['첫째', /첫째/], ['둘째', /둘째/]];
+
+    /**
+     * "토요일 저녁 6시 외식" → { title, date, endDate, times, repeat, days, members, places }
+     * 날짜·시간·반복 중 하나도 없으면 null. baseStr은 오늘, formDateStr은 날짜 말이 없을 때 쓸 날짜
+     */
+    function parseSpokenSchedule(text, baseStr, formDateStr = baseStr) {
+      let rest = ` ${String(text || '').replace(/\s+/g, ' ').trim()} `;
+      const base = parseLocalDateStr(baseStr);
+      const addDays = n => shiftLocalDateStr(baseStr, n);
+      const mondayOffset = (base.getDay() + 6) % 7; // '이번 주'는 월요일부터 일요일까지로 봄
+      const out = { title: '', date: '', endDate: '', times: [], repeat: '', days: [], members: [], places: [] };
+      const cut = m => { rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`; };
+      const isRealDate = (y, m, d) => m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate();
+      const toDs = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      // 연도가 없으면 오늘 이후 가장 가까운 해
+      const nearestYear = (m, d) => (toDs(base.getFullYear(), m, d) >= baseStr ? base.getFullYear() : base.getFullYear() + 1);
+      const tail = '(?:\\s*(?:부터|까지|에))?';
+
+      rest = rest.replace(/@([^\s,()\[\]{}]+)/g, (all, place) => { out.places.push(`@${place}`); return ' '; });
+
+      // 반복
+      let m = rest.match(/\s매주\s*((?:[월화수목금토일](?:요일)?[\s,·]*)+)(?:마다|에)?(?=\s)/);
+      if (m) {
+        out.repeat = 'WEEKLY';
+        out.days = [...new Set((m[1].replace(/요일/g, '').match(/[월화수목금토일]/g) || []).map(c => DAY_NAMES.indexOf(c)))].sort();
+        cut(m);
+      } else if ((m = rest.match(/\s매(?:월|달)\s*(\d{1,2})\s*일(?:마다|에)?(?=\s)/)) && Number(m[1]) >= 1 && Number(m[1]) <= 31) {
+        out.repeat = 'MONTHLY';
+        const day = Number(m[1]);
+        const pick = (y, mo) => toDs(y, mo, Math.min(day, new Date(y, mo, 0).getDate()));
+        const cur = pick(base.getFullYear(), base.getMonth() + 1);
+        const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+        out.date = cur >= baseStr ? cur : pick(nextMonth.getFullYear(), nextMonth.getMonth() + 1);
+        // 31일이 없는 달에서 시작하면 날짜가 30일로 굳으므로, 그 날짜가 있는 첫 달에서 시작
+        for (let i = 0; i < 12 && Number(out.date.slice(8)) !== day; i++) {
+          const n = new Date(base.getFullYear(), base.getMonth() + 1 + i, 1);
+          out.date = pick(n.getFullYear(), n.getMonth() + 1);
+        }
+        cut(m);
+      } else if ((m = rest.match(/\s매년(?=\s)/))) {
+        out.repeat = 'SOLAR';
+        cut(m);
+      }
+
+      // '2박 3일'은 날짜로 잘못 읽히지 않게 먼저 떼어 둠
+      let nights = 0;
+      if ((m = rest.match(/\s(\d{1,2})박\s*(?:\d{1,2}일)?(?:로|간)?(?=\s)/))) {
+        nights = Number(m[1]);
+        cut(m);
+      }
+
+      // 날짜 (최대 2개: 시작 ~ 끝)
+      const dates = [];
+      const takeDate = () => {
+        let hit;
+        if ((hit = rest.match(new RegExp(`\\s(?:(\\d{4})\\s*[년.\\-/]\\s*)?(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일?${tail}(?=[\\s~])`))) ||
+            (hit = rest.match(new RegExp(`\\s(?:(\\d{4})[.\\-/])?(\\d{1,2})[./](\\d{1,2})\\.?${tail}(?=[\\s~])`)))) {
+          const mo = Number(hit[2]);
+          const d = Number(hit[3]);
+          const y = hit[1] ? Number(hit[1]) : nearestYear(mo, d);
+          if (!isRealDate(y, mo, d)) return false;
+          dates.push(toDs(y, mo, d));
+        } else if ((hit = rest.match(new RegExp(`\\s(\\d{1,2})\\s*일(?!\\s*(?:뒤|후)\\s)${tail}(?=[\\s~])`)))) {
+          const d = Number(hit[1]);
+          const from = dates[0] || baseStr;
+          let [y, mo] = from.split('-').map(Number);
+          if (!isRealDate(y, mo, d) || toDs(y, mo, d) < from) { mo++; if (mo > 12) { mo = 1; y++; } }
+          if (!isRealDate(y, mo, d)) return false;
+          dates.push(toDs(y, mo, d));
+        } else if ((hit = rest.match(new RegExp(`\\s(\\d{1,2})\\s*주\\s*(?:뒤|후)\\s*([월화수목금토일])요일${tail}(?=[\\s~])`)))) {
+          dates.push(addDays(Number(hit[1]) * 7 - mondayOffset + '월화수목금토일'.indexOf(hit[2])));
+        } else if ((hit = rest.match(new RegExp(`\\s(\\d{1,2})\\s*(일|주)\\s*(?:뒤|후)${tail}(?=\\s)`)))) {
+          dates.push(addDays(Number(hit[1]) * (hit[2] === '주' ? 7 : 1)));
+        } else if ((hit = rest.match(new RegExp(`\\s(오늘|내일|모레|글피)${tail}(?=[\\s~])`)))) {
+          dates.push(addDays({ 오늘: 0, 내일: 1, 모레: 2, 글피: 3 }[hit[1]]));
+        } else if ((hit = rest.match(new RegExp(`\\s(이번|다음|다다음|담)\\s*주\\s*(?:([월화수목금토일])요일|(주말))${tail}(?=[\\s~])`)))) {
+          const week = { 이번: 0, 다음: 1, 담: 1, 다다음: 2 }[hit[1]];
+          const dayIdx = hit[3] ? 5 : '월화수목금토일'.indexOf(hit[2]);
+          dates.push(addDays(week * 7 - mondayOffset + dayIdx));
+        } else if ((hit = rest.match(new RegExp(`\\s([월화수목금토일])요일${tail}(?=[\\s~])`)))) {
+          const from = dates[0] || baseStr;
+          const diff = (DAY_NAMES.indexOf(hit[1]) - parseLocalDateStr(from).getDay() + 7) % 7;
+          dates.push(shiftLocalDateStr(from, diff));
+        } else if ((hit = rest.match(new RegExp(`\\s(?:이번\\s*)?주말${tail}(?=\\s)`)))) {
+          dates.push(addDays((6 - base.getDay() + 7) % 7));
+        } else {
+          return false;
+        }
+        cut(hit);
+        return true;
+      };
+      if (!out.date && out.repeat !== 'WEEKLY') {
+        rest = rest.replace(/(\d)\s*[~]\s*(?=\d)/g, '$1 ~ ').replace(/일\s*~\s*/g, '일 ~ ');
+        // '12월 25일 ~ 27일', '12/25 ~ 27'의 뒷부분을 날짜로 읽을 수 있게 '일'을 붙임
+        rest = rest.replace(/(\d{1,2}[./]\d{1,2}) ~ (\d{1,2})(?=\s)(?!\s*시)/, '$1 ~ $2일');
+        const hasRange = /부터|~/.test(rest);
+        if (takeDate() && hasRange) {
+          rest = rest.replace(/\s~\s/, ' ');
+          takeDate();
+        }
+        out.date = dates[0] || '';
+        if (dates[1] && dates[1] > dates[0]) out.endDate = dates[1];
+        if (out.date && !out.endDate && nights > 0) out.endDate = shiftLocalDateStr(out.date, nights);
+      }
+
+      // 시간
+      const timeRe = /\s(?:(오전|오후|아침|점심|저녁|밤|새벽|낮)\s*)?(?:(\d{1,2})\s*시(?:\s*(반|\d{1,2}\s*분))?|(\d{1,2}):(\d{2}))(?:에|부터|까지)?(?=[\s~])/;
+      if ((m = rest.match(timeRe))) {
+        let h = Number(m[2] || m[4]);
+        const min = m[3] ? (m[3] === '반' ? 30 : parseInt(m[3], 10)) : Number(m[5] || 0);
+        const word = m[1] || '';
+        if (h <= 24 && min <= 59) {
+          if (['오후', '저녁', '낮', '점심'].includes(word) && h < 12 && !(word !== '오후' && word !== '저녁' && h >= 10)) h += 12;
+          else if (word === '밤' && h >= 6 && h < 12) h += 12;
+          else if (['오전', '새벽', '밤'].includes(word) && h === 12) h = 0;
+          else if (!word && m[2] && h >= 1 && h <= 6) h += 12; // 말로 '3시'라고만 하면 보통 오후
+          if (h === 24) h = 0;
+          out.times.push(`${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`);
+          cut(m);
+        }
+      } else if ((m = rest.match(/\s(오전|아침|점심|저녁)에(?=\s)/))) {
+        out.times.push({ 오전: '09:00', 아침: '09:00', 점심: '12:00', 저녁: '18:30' }[m[1]]);
+        cut(m);
+      }
+
+      if (!out.date && !out.repeat && out.times.length === 0) return null;
+
+      out.members = SPOKEN_MEMBERS.filter(([, re]) => re.test(rest)).map(([name]) => name);
+      if (/(?:온\s*가족|우리\s*가족|다\s*같이|모두)/.test(rest)) out.members = ['가족'];
+      out.title = rest.replace(/\s~\s/g, ' ').replace(/\s+/g, ' ').trim();
+
+      if (!out.date) out.date = formDateStr;
+      if (out.repeat === 'WEEKLY') {
+        for (let i = 0; i < 7 && !out.days.includes(parseLocalDateStr(out.date).getDay()); i++) out.date = shiftLocalDateStr(out.date, 1);
+      }
+      return out;
+    }
+
+    let quickFill = null;
+
+    function updateQuickFill() {
+      const btn = document.getElementById('quickFillBtn');
+      const text = document.getElementById('formTitle').value;
+      quickFill = currentEditScheduleId ? null : parseSpokenSchedule(text, formatDate(new Date()), document.getElementById('formDate').value || undefined);
+      btn.classList.toggle('fx-hidden', !quickFill);
+      if (!quickFill) return;
+      const q = quickFill;
+      const parts = [];
+      if (q.repeat === 'WEEKLY') parts.push(`매주 ${q.days.map(d => DAY_NAMES[d]).join('·')}`);
+      else if (q.repeat === 'MONTHLY') parts.push(`매월 ${Number(q.date.slice(8))}일`);
+      else parts.push(`${q.repeat === 'SOLAR' ? '매년 ' : ''}${formatShortDate(q.date)}${q.endDate ? ` ~ ${formatShortDate(q.endDate)}` : ''}`);
+      if (q.times.length > 0) parts.push(formatKoreanTime(q.times.join(',')));
+      if (q.members.length > 0) parts.push(q.members.join('·'));
+      document.getElementById('quickFillText').innerText = parts.join(' · ');
+      document.getElementById('quickFillTitle').innerText = q.title || '(제목 없음)';
+    }
+
+    function applyQuickFill() {
+      if (!quickFill) return;
+      const q = quickFill;
+      document.getElementById('formDate').value = q.date;
+      document.getElementById('formEndDate').value = q.repeat ? '' : q.endDate;
+      formWeekdays = q.days;
+      isWeekdayTouched = q.days.length > 0;
+      selectFormRepeatType(q.repeat || 'FALSE');
+      if (q.times.length > 0) setQuickFormTime(q.times.join(','));
+      if (q.members.length > 0) applyFormMemberSelection(q.members);
+      if (q.places.length > 0) {
+        const memo = document.getElementById('formMemo');
+        memo.value = [memo.value.trim(), q.places.join(' ')].filter(Boolean).join('\n');
+      }
+      document.getElementById('formTitle').value = q.title;
+      updateQuickFill();
+      if (!q.title) document.getElementById('formTitle').focus();
+      showToast('날짜와 시간을 채웠습니다. 확인하고 저장해 주세요.');
     }
 
     // 화면이 뜨자마자 저장된 아이콘으로 표시 (깜빡임 방지)
