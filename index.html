@@ -505,6 +505,68 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
     .bottom-bar { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: #1c1917; border: 1px solid #44403c; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .6); }
     .bottom-bar .up-msg { flex: 1; min-width: 0; line-height: 1.45; }
+
+    /* ===== N년 전 오늘 ===== */
+    .rp-row { width: 100%; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; text-align: left; }
+    .rp-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; max-width: 420px; padding: 3px 0 5px; }
+    .rp-more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); color: #fff; font-size: 14px; font-weight: 800; }
+    .rp-toggle { width: 100%; min-height: 30px; font-size: 11px; font-weight: 700; color: #6366f1; }
+    body.dark-mode .rp-toggle { color: #a5b4fc; }
+
+    /* ===== 한 해 돌아보기 ===== */
+    .yr-card { padding: 13px 14px; margin-bottom: 10px; }
+    .yr-head { margin-bottom: 8px; font-size: 13px; }
+    .yr-line { font-size: 12px; line-height: 1.75; font-weight: 600; color: #44403c; overflow-wrap: anywhere; }
+    body.dark-mode .yr-line { color: #cbd5e1; }
+    .yr-line b { font-weight: 800; }
+    .yr-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .yr-big { font-size: 18px; font-weight: 800; color: #4f46e5; font-variant-numeric: tabular-nums; }
+    body.dark-mode .yr-big { color: #a5b4fc; }
+    .yr-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; min-height: 92px; text-align: center; margin-bottom: 6px; }
+    .yr-bars > div { display: flex; flex-direction: column; justify-content: flex-end; }
+    .yr-bars i { display: block; border-radius: 4px 4px 0 0; }
+    .yr-bars .fx-label { font-size: 10px; line-height: 1.5; }
+    .yr-member { display: grid; grid-template-columns: 38px minmax(0, 1fr) 44px; gap: 8px; align-items: center; padding: 3px 0; }
+    .yr-member .fx-label { text-align: right; }
+    .yr-track { height: 9px; border-radius: 9999px; background: rgba(148, 163, 184, .22); overflow: hidden; }
+    .yr-track i { display: block; height: 100%; border-radius: 9999px; }
+    .yr-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; text-align: left; border-top: 1px solid rgba(148, 163, 184, .22); }
+    .yr-item .fx-label { flex: none; }
+    .yr-item .fx-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ==================== PDF · 인쇄 ==================== */
+    #printArea { display: none; }
+    @page { size: A4; margin: 15mm 14mm; }
+    @media print {
+      html, body, body.dark-mode { display: block !important; background: #fff !important; color: #222 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block; font-size: 11pt; line-height: 1.65; color: #222; }
+      #printArea h1 { font-size: 26pt; font-weight: 800; }
+      #printArea h2 { font-size: 17pt; font-weight: 800; margin: 0 0 5mm; }
+      #printArea .pr-cover { padding: 12mm 0 10mm; border-bottom: 1.5pt solid #222; margin-bottom: 8mm; }
+      #printArea .pr-cover p { font-size: 15pt; }
+      #printArea .pr-summary table { width: 100%; border-collapse: collapse; }
+      #printArea .pr-summary th, #printArea .pr-summary td { text-align: left; vertical-align: top; padding: 2mm 0; border-bottom: 0.4pt solid #ccc; }
+      #printArea .pr-summary th { width: 28mm; font-weight: 700; }
+      #printArea .pr-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2mm; align-items: end; height: 95px; margin-bottom: 6mm; font-size: 8pt; text-align: center; }
+      #printArea .pr-bars i { display: block; background: #4f46e5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea .pr-bars span, #printArea .pr-bars b { display: block; line-height: 1.5; padding-top: 1px; font-weight: 400; }
+      #printArea .pr-summary { break-after: page; }
+      #printArea .pr-month { margin-top: 9mm; break-after: avoid; border-bottom: 1pt solid #222; padding-bottom: 2mm; }
+      #printArea .pr-day { font-size: 12.5pt; font-weight: 700; margin: 6mm 0 2mm; break-after: avoid; }
+      #printArea .pr-day small { font-size: 9pt; color: #b91c1c; font-weight: 400; }
+      #printArea .pr-entry { margin: 0 0 4mm; padding-left: 4mm; border-left: 2pt solid #e5e5e5; }
+      #printArea .pr-meta { font-size: 9pt; color: #666; }
+      #printArea .pr-text { white-space: pre-wrap; overflow-wrap: anywhere; orphans: 2; widows: 2; }
+      #printArea .pr-maxim { margin: 0 0 4mm; padding: 2mm 4mm; font-style: italic; border-left: 2pt solid #d97706; white-space: pre-wrap; }
+      #printArea .pr-photos, #printArea .pr-shots { display: grid; gap: 2mm; margin-top: 2mm; }
+      #printArea .pr-n2 { grid-template-columns: 1fr 1fr; }
+      #printArea .pr-n3, #printArea .pr-shots { grid-template-columns: 1fr 1fr 1fr; }
+      #printArea img { width: 100%; height: 48mm; object-fit: cover; break-inside: avoid; border-radius: 1.5mm; }
+      #printArea .pr-n1 img { width: auto; max-width: 100%; height: auto; max-height: 85mm; object-fit: contain; }
+      #printArea .pr-n2 img { height: 60mm; }
+      #printArea .pr-missing { font-size: 9pt; color: #888; }
+    }
   </style>
 </head>
 <body class="dark-mode h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
@@ -1013,6 +1075,22 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       <div id="familyStatsBody" class="p-4 overflow-y-auto custom-scrollbar space-y-4"></div>
     </div>
   </div>
+
+  <!-- ==================== 우리 가족 한 해 돌아보기 ==================== -->
+  <div id="yearModal" onclick="if(event.target === this) closeYearReview()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-stone-100 flex items-center justify-between gap-2">
+        <button type="button" onclick="changeReviewYear(-1)" aria-label="이전 해" class="w-8 h-8 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-600 transition"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+        <h3 id="yearModalTitle" class="text-sm sm:text-base font-extrabold text-stone-900 text-center"></h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="changeReviewYear(1)" aria-label="다음 해" class="w-8 h-8 rounded-xl border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-600 transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+          <button type="button" onclick="closeYearReview()" aria-label="닫기" class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-sm"></i></button>
+        </div>
+      </div>
+      <div id="yearModalBody" class="p-4 overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </div>
+  <div id="printArea"></div>
 
   <!-- ==================== 모달 6: 사진 모아보기 ==================== -->
   <div id="galleryModal" onclick="if(event.target === this) closeGalleryModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2.5 sm:p-4">
@@ -1942,6 +2020,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       offlineFallbackSnapshot = [];
       memoriesByDate.clear();
       expandedScheduleIds.clear();
+      document.getElementById('weekList').before(document.getElementById('weekReplayBanner')); // 추억 칸은 비우기만 하고 남겨 둠
 
       [
         'weekList', 'weekReplayBanner', 'monthReplayBanner', 'calendarGrid', 'monthSelectedList',
@@ -4066,7 +4145,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
         `;
       }
 
+      // 이번 주에는 '오늘' 칸 바로 아래에 두어, 열자마자 보이게 함 (다른 주에서는 맨 위)
+      const replayBox = document.getElementById('weekReplayBanner');
+      listEl.before(replayBox); // 목록을 새로 그릴 때 함께 지워지지 않게 먼저 밖으로 꺼냄
       listEl.innerHTML = html;
+      const todayCard = document.getElementById('weekTodayCard');
+      if (todayCard) todayCard.after(replayBox);
       updateWeekScrollSpacer();
       if (scrollToToday) {
         requestAnimationFrame(() => scrollWeekToToday(instantScroll));
@@ -4791,26 +4875,61 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       }).sort((a, b) => b.date.localeCompare(a.date));
     }
 
+    let expandedReplayDate = ''; // '외 N건'을 펼쳐 둔 날짜
+
+    // 양력 날짜가 같으면 '1년 전 오늘', 음력으로만 같으면 '1년 전 음력 오늘'
+    function getYearsAgoLabel(item, dateStr) {
+      const years = parseInt(dateStr.slice(0, 4), 10) - parseInt(item.date.slice(0, 4), 10);
+      return `${years}년 전 ${item.date.slice(5) === dateStr.slice(5, 10) ? '' : '음력 '}오늘`;
+    }
+
+    function toggleReplayList(dateStr) {
+      expandedReplayDate = expandedReplayDate === dateStr ? '' : dateStr;
+      ['weekReplayBanner', 'monthReplayBanner'].forEach(id => {
+        const box = document.getElementById(id);
+        if (box && box.dataset.date === dateStr) renderReplayBanner(id, dateStr);
+      });
+    }
+
+    function getReplayPhotos(dateStr) {
+      return getReplayMemoriesForDate(dateStr).flatMap(it =>
+        getAttachments(it.id).filter(isPhotoAttachment).map(a => ({ ...a, title: it.title, date: it.date, canGoto: true })));
+    }
+
+    function openReplayPhoto(dateStr, id) {
+      viewerItems = getReplayPhotos(dateStr);
+      viewerIndex = Math.max(0, viewerItems.findIndex(a => a.id === id));
+      setModalVisible('photoViewer', true);
+      renderPhotoViewer();
+    }
+
     function renderReplayBanner(containerId, dateStr) {
       const box = document.getElementById(containerId);
       if (!box) return;
+      box.dataset.date = dateStr;
       const memories = getReplayMemoriesForDate(dateStr);
       if (memories.length === 0) {
         box.classList.add('hidden');
         box.innerHTML = '';
         return;
       }
-      const first = memories[0];
-      const yearsAgo = parseInt(dateStr.slice(0, 4), 10) - parseInt(first.date.slice(0, 4), 10);
-      const extra = memories.length > 1 ? ` 외 ${memories.length - 1}건` : '';
+      const isExpanded = expandedReplayDate === dateStr;
+      const rows = (isExpanded ? memories : memories.slice(0, 1)).map(it => `
+        <button type="button" onclick="jumpToDateInMonth('${it.date}')" class="rp-row">
+          <span class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold shrink-0">${getYearsAgoLabel(it, dateStr)}</span>
+          <span class="text-xs font-bold text-stone-800 truncate">${escapeHtml(it.title)}</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-400 shrink-0" style="margin-left:auto"></i>
+        </button>`).join('');
+      // 접혀 있어도 사진은 그날의 모든 추억에서 모아 보여 줌
+      const photos = getReplayPhotos(dateStr);
+      const shown = photos.slice(0, isExpanded ? 12 : 4);
+      const hiddenCount = photos.length - shown.length;
       box.classList.remove('hidden');
       box.innerHTML = `
-        <div onclick="jumpToDateInMonth('${first.date}')" class="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-indigo-500/15 transition">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold shrink-0">${yearsAgo}년 전 오늘</span>
-            <span class="text-xs font-bold text-stone-800 truncate">${escapeHtml(first.title)}${extra}</span>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-400 shrink-0"></i>
+        <div class="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5">
+          ${rows}
+          ${shown.length ? `<div class="rp-photos">${shown.map((a, i) => `<button type="button" class="gal-cell" onclick="openReplayPhoto('${dateStr}','${a.id}')" aria-label="사진 ${escapeHtml(a.title)}">${thumbImgHtml(a.id)}${hiddenCount > 0 && i === shown.length - 1 ? `<span class="rp-more">+${hiddenCount}</span>` : ''}</button>`).join('')}</div>` : ''}
+          ${memories.length > 1 ? `<button type="button" class="rp-toggle" onclick="toggleReplayList('${dateStr}')" aria-expanded="${isExpanded}">${isExpanded ? '접기' : `외 ${memories.length - 1}건 더 보기`}</button>` : ''}
         </div>
       `;
     }
@@ -5884,6 +6003,8 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
             }).join('')}
           </div>
         </div>
+
+        <button type="button" onclick="openYearReview(${year})" class="fx-btn" style="width:100%;border-color:#6366f1">✨ ${year}년 돌아보기 · PDF</button>
       `;
     }
 
@@ -6033,7 +6154,10 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       closePhotoViewer();
       document.getElementById('galleryBody').innerHTML = '';
       document.getElementById('galleryCount').innerText = '';
-      ['galleryModal', 'iconModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['galleryModal', 'iconModal', 'yearModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('yearModalBody').innerHTML = '';
+      reviewPhotos = [];
+      resetPdf();
     }
 
     function requestFileAction(params, timeoutMs) {
@@ -6488,6 +6612,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       expandedScheduleIds.add(item ? getExpandKey(item, target) : String(att.scheduleId));
       closePhotoViewer();
       closeGalleryModal();
+      closeYearReview();
       jumpToDateInMonth(target);
     }
 
@@ -6591,6 +6716,380 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       if (galleryHasMore && !isGalleryLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 160) loadGalleryPage();
     }
 
+    // ==================== 우리 가족 한 해 돌아보기 · PDF ====================
+    const GATHERING_RE = /모임|약속|회식|외식|파티|만남/;
+    let reviewYear = new Date().getFullYear();
+    let isReviewLoading = false;
+    let pdfState = 'idle'; // idle → working → ready (준비가 끝난 뒤 한 번 더 눌러야 휴대폰에서 인쇄 창이 막히지 않음)
+    let pdfJob = 0;
+    let pdfPhotoUrls = [];
+
+    function openYearReview(year) {
+      requireAuth(() => {
+        const now = new Date();
+        // 1월에 그냥 열면 지난해를 먼저 보여 줌
+        reviewYear = year || (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
+        closeStatsModal();
+        setModalVisible('yearModal', true);
+        loadYearReview();
+      });
+    }
+
+    function closeYearReview() {
+      setModalVisible('yearModal', false);
+      resetPdf();
+    }
+
+    function changeReviewYear(delta) {
+      reviewYear += delta;
+      loadYearReview();
+    }
+
+    // 한 해 전체 일정을 받은 뒤 보여 줍니다. (받는 동안에는 지금 가진 것으로 만들지 않음)
+    async function loadYearReview() {
+      const year = reviewYear;
+      resetPdf();
+      isReviewLoading = true;
+      renderYearReview();
+      const isLoaded = isOfflineMode
+        ? isDateRangeLoaded(`${year}-01-01`, `${year}-12-31`)
+        : (await ensureDateRangeLoaded(`${year}-01-01`, `${year}-12-31`)) !== false;
+      if (year !== reviewYear) return;
+      isReviewLoading = false;
+      renderYearReview(isLoaded ? '' : '인터넷 연결이 불안정해 일부 일정이 빠졌을 수 있습니다.');
+    }
+
+    function countTop(list, n) {
+      const map = new Map();
+      list.filter(Boolean).forEach(v => map.set(v, (map.get(v) || 0) + 1));
+      return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+    }
+
+    // 매년 기념일이 그 해에 오는 날짜들 (등록한 날짜보다 앞선 날은 제외)
+    function getAnniversaryDatesInYear(item, year) {
+      if (String(item.isAnniversary).toUpperCase() === 'LUNAR') {
+        const l = solarStrToLunar(item.date);
+        return l ? getLunarAnniversaryDatesInYear(year, l.month, l.day).filter(ds => ds >= item.date) : [];
+      }
+      return [getSolarAnniversaryDateInYear(year, item.date.slice(5, 10))].filter(ds => ds >= item.date);
+    }
+
+    /**
+     * 그 해의 일정을 펼쳐 줍니다.
+     * 며칠짜리 기간 일정은 한 건으로 묶고, 매주·매월 반복은 따로 셉니다. (학원처럼 잦은 일정이 결과를 덮지 않게)
+     */
+    function collectYearEvents(year) {
+      const prefix = `${year}-`;
+      const events = [];
+      const repeats = [];
+      const anniversaries = [];
+      const periods = new Map();
+      schedules.forEach(item => {
+        if (!isValidDateStr(item.date)) return;
+        if (isRecurringAnniversaryItem(item)) {
+          getAnniversaryDatesInYear(item, year).forEach(date => anniversaries.push({ item, date, title: item.title }));
+          return;
+        }
+        if (getRepeatRule(item)) {
+          const dates = [];
+          for (let ds = findNextOccurrence(item, `${year}-01-01`); ds && ds.startsWith(prefix); ds = findNextOccurrence(item, shiftLocalDateStr(ds, 1))) dates.push(ds);
+          if (dates.length > 0) repeats.push({ item, title: item.title, dates });
+          return;
+        }
+        if (!item.date.startsWith(prefix)) return;
+        const range = getPeriodRange(item);
+        if (!range) {
+          events.push({ title: item.title, start: item.date, end: item.date, days: 1, items: [item] });
+          return;
+        }
+        const key = `${range.start}|${range.total}|${range.base}|${item.member}`;
+        const ev = periods.get(key) || { title: range.base, start: item.date, end: item.date, days: 0, items: [] };
+        ev.items.push(item);
+        ev.days = ev.items.length;
+        if (item.date < ev.start) ev.start = item.date;
+        if (item.date > ev.end) ev.end = item.date;
+        periods.set(key, ev);
+      });
+      const byDate = (a, b) => (a.start || a.date).localeCompare(b.start || b.date);
+      return { events: events.concat([...periods.values()]).sort(byDate), repeats, anniversaries: anniversaries.sort(byDate) };
+    }
+
+    function getEventPhotos(ev) {
+      return ev.items.flatMap(it => getAttachments(it.id).filter(isPhotoAttachment).map(a => ({ ...a, title: ev.title, date: it.date, canGoto: true })));
+    }
+
+    function buildYearSummary(year) {
+      const { events, repeats, anniversaries } = collectYearEvents(year);
+      const memberCounts = Object.fromEntries(MEMBER_ORDER.map(m => [m, 0]));
+      const byMonth = Array(12).fill(0);
+      const byDow = Array(7).fill(0);
+      const byDay = new Map();
+      events.forEach(ev => {
+        parseMemberList(ev.items[0].member).forEach(m => { if (m in memberCounts) memberCounts[m]++; });
+        byMonth[Number(ev.start.slice(5, 7)) - 1]++;
+        byDow[parseLocalDateStr(ev.start).getDay()]++;
+        ev.items.forEach(it => byDay.set(it.date, (byDay.get(it.date) || 0) + 1));
+      });
+      const busiest = [...byDay.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || null;
+      const isGathering = ev => GATHERING_RE.test(`${ev.title} ${ev.items[0].memo}`);
+      return {
+        year, events, repeats, anniversaries, memberCounts, byMonth, byDow, busiest,
+        eventDays: byDay.size,
+        together: events.filter(ev => parseMemberList(ev.items[0].member).includes('가족') || parseMemberList(ev.items[0].member).length >= 3).length,
+        gatherings: events.filter(isGathering).length,
+        longTrips: events.filter(ev => ev.days >= 2).sort((a, b) => b.days - a.days || a.start.localeCompare(b.start)),
+        topTitles: countTop(events.map(ev => ev.title), 5).filter(([, n]) => n >= 2),
+        places: countTop(events.map(ev => extractPlaceQuery(ev.items[0].memo)), 6),
+        repeatCount: repeats.reduce((n, r) => n + r.dates.length, 0),
+        photos: events.flatMap(getEventPhotos).sort((a, b) => a.date.localeCompare(b.date))
+      };
+    }
+
+    // 한 해에 골고루 퍼지도록 사진을 고름
+    function pickSpread(list, n) {
+      if (list.length <= n) return list;
+      return Array.from({ length: n }, (_, i) => list[Math.floor((i * (list.length - 1)) / (n - 1))]);
+    }
+
+    function formatEventDates(ev) {
+      return ev.start === ev.end ? formatMonthDay(Number(ev.start.slice(5, 7)), Number(ev.start.slice(8)))
+        : `${formatMonthDay(Number(ev.start.slice(5, 7)), Number(ev.start.slice(8)))}~${formatMonthDay(Number(ev.end.slice(5, 7)), Number(ev.end.slice(8)))}`;
+    }
+
+    let reviewPhotos = [];
+
+    function openReviewPhoto(id) {
+      viewerItems = reviewPhotos;
+      viewerIndex = Math.max(0, viewerItems.findIndex(a => a.id === id));
+      setModalVisible('photoViewer', true);
+      renderPhotoViewer();
+    }
+
+    function jumpFromReview(dateStr) {
+      closeYearReview();
+      jumpToDateInMonth(dateStr);
+    }
+
+    function renderYearReview(warning = '') {
+      const body = document.getElementById('yearModalBody');
+      document.getElementById('yearModalTitle').innerText = `${reviewYear}년 우리 가족`;
+      if (isReviewLoading) {
+        body.innerHTML = '<div class="fx-empty"><i class="fa-solid fa-spinner fa-spin"></i> 한 해 일정을 모으는 중입니다.</div>';
+        return;
+      }
+      const s = buildYearSummary(reviewYear);
+      const warningHtml = warning ? `<p class="fx-label" style="color:#f59e0b">${warning}</p>` : '';
+      if (s.events.length + s.repeats.length + s.anniversaries.length === 0) {
+        body.innerHTML = `${warningHtml}<div class="fx-empty">${reviewYear}년에는 일정이 없습니다.</div>`;
+        return;
+      }
+      reviewPhotos = s.photos;
+      const card = (title, inner) => `<section class="fx-box yr-card"><h4 class="fx-text yr-head">${title}</h4>${inner}</section>`;
+      const line = html => `<p class="yr-line">${html}</p>`;
+      const big = (value, label) => `<div><p class="yr-big">${value}</p><p class="fx-label">${label}</p></div>`;
+      const peak = Math.max(...s.byMonth, 1);
+      const memberMax = Math.max(...Object.values(s.memberCounts), 1);
+      const members = [...MEMBER_ORDER].sort((a, b) => s.memberCounts[b] - s.memberCounts[a] || MEMBER_ORDER.indexOf(a) - MEMBER_ORDER.indexOf(b));
+      const dowPeak = Math.max(...s.byDow);
+      const shots = pickSpread(s.photos, 9);
+      const evBtn = ev => `<button type="button" class="yr-item" onclick="jumpFromReview('${ev.start}')"><span class="fx-text">${escapeHtml(ev.title)}</span><span class="fx-label">${formatEventDates(ev)}${ev.days > 1 ? ` · ${ev.days}일` : ''}</span></button>`;
+      const countList = list => list.map(([name, n]) => `${escapeHtml(name)} <b>${n}</b>`).join(' · ');
+
+      const sections = [
+        warningHtml,
+        `<section class="fx-box yr-card" style="border-color:#6366f1;text-align:center">
+          <p class="fx-text" style="font-size:14px">함께 만든 일정 ${s.events.length}건</p>
+          <div class="yr-three">${big(`${s.eventDays}일`, '일정 있던 날')}${big(`${s.together}건`, '온 가족 함께')}${big(`${s.gatherings}건`, '모임·외식')}</div>
+        </section>`,
+        s.events.length ? card('달마다', `
+          <div class="yr-bars">${s.byMonth.map((n, i) => `<div><span class="fx-label">${n || ''}</span><i style="height:${n ? Math.max(4, Math.round((n / peak) * 60)) : 0}px;background:${n === peak ? '#f59e0b' : '#6366f1'}"></i><span class="fx-label">${i + 1}</span></div>`).join('')}</div>
+          ${line(`<b>${s.byMonth.indexOf(peak) + 1}월</b>이 가장 바빴고, <b>${DAY_NAMES[s.byDow.indexOf(dowPeak)]}요일</b>에 일정이 많았습니다.`)}
+          ${s.busiest && s.busiest[1] >= 3 ? line(`하루에 가장 많았던 날: <b>${formatShortDate(s.busiest[0])}</b> ${s.busiest[1]}건`) : ''}`) : '',
+        s.events.length ? card('누구의 일정이 많았나', members.filter(m => s.memberCounts[m] > 0).map(m => `
+          <div class="yr-member"><span class="fx-text">${m}</span><span class="yr-track"><i style="width:${Math.round((s.memberCounts[m] / memberMax) * 100)}%;background:${MEMBER_META[m].color}"></i></span><span class="fx-label">${s.memberCounts[m]}건</span></div>`).join('')) : '',
+        shots.length ? card(`올해의 사진 <span class="fx-label">전체 ${s.photos.length}장</span>`, `
+          <div class="gal-grid" style="grid-template-columns:repeat(3,1fr)">${shots.map(a => `<button type="button" class="gal-cell" onclick="openReviewPhoto('${a.id}')" aria-label="${escapeHtml(a.title)}">${thumbImgHtml(a.id)}<span class="gal-cap">${formatShortDate(a.date)} ${escapeHtml(a.title)}</span></button>`).join('')}</div>`) : '',
+        s.longTrips.length ? card('며칠씩 이어진 일정', s.longTrips.slice(0, 6).map(evBtn).join('')) : '',
+        s.topTitles.length || s.places.length ? card('자주 한 일 · 자주 간 곳', [
+          s.topTitles.length ? line(countList(s.topTitles)) : '',
+          s.places.length ? line(`📍 ${countList(s.places)}`) : ''
+        ].join('')) : '',
+        s.anniversaries.length ? card(`챙긴 기념일 <span class="fx-label">${s.anniversaries.length}번</span>`, line(s.anniversaries.map(a => `${escapeHtml(a.title)} <span class="fx-label">${formatShortDate(a.date)}</span>`).join(' · '))) : '',
+        s.repeatCount ? card(`꾸준히 한 일 <span class="fx-label">매주·매월 반복</span>`, line(s.repeats.sort((a, b) => b.dates.length - a.dates.length).slice(0, 6).map(r => `${escapeHtml(r.title)} <b>${r.dates.length}번</b>`).join(' · '))) : '',
+        `<section class="fx-box yr-card">
+          <h4 class="fx-text yr-head">PDF로 간직하기</h4>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">
+            <select id="pdfRange" onchange="resetPdf()" aria-label="PDF에 넣을 내용" class="fx-box fx-text" style="height:42px;padding:0 10px;font-size:16px;min-width:0">
+              <option value="year">${s.year}년 전체 일정</option>
+              <option value="summary">돌아보기만</option>
+              ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월 일정</option>`).join('')}
+            </select>
+            <label class="fx-text" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="pdfPhotos" checked onchange="resetPdf()" style="width:18px;height:18px;accent-color:#4f46e5"> 사진</label>
+          </div>
+          <button type="button" id="pdfButton" onclick="handlePdfButton()" class="fx-btn fx-btn-main" style="width:100%;margin-top:8px">PDF 만들기</button>
+          <p class="fx-label" style="margin-top:6px;line-height:1.5">준비가 끝나면 버튼을 한 번 더 눌러 인쇄 창을 여세요. 프린터 대신 'PDF로 저장'을 고르면 됩니다.</p>
+        </section>`
+      ];
+      body.innerHTML = sections.join('');
+      body.scrollTop = 0;
+    }
+
+    // ---------- PDF ----------
+    function clearPrintArea() {
+      document.getElementById('printArea').innerHTML = '';
+      pdfPhotoUrls.forEach(url => URL.revokeObjectURL(url));
+      pdfPhotoUrls = [];
+    }
+
+    function resetPdf() {
+      pdfJob++;
+      pdfState = 'idle';
+      const btn = document.getElementById('pdfButton');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = 'PDF 만들기';
+      }
+      clearPrintArea();
+    }
+
+    async function handlePdfButton() {
+      if (pdfState === 'working') return;
+      if (pdfState === 'ready') {
+        printPdf();
+        return;
+      }
+      const btn = document.getElementById('pdfButton');
+      const area = document.getElementById('printArea');
+      const job = ++pdfJob;
+      pdfState = 'working';
+      btn.disabled = true;
+      btn.innerText = '만드는 중…';
+      clearPrintArea();
+      area.innerHTML = buildPrintHtml(reviewYear, document.getElementById('pdfRange').value, document.getElementById('pdfPhotos').checked);
+
+      // 사진은 3장씩 받아 서버에 무리가 가지 않게 함
+      const imgs = [...area.querySelectorAll('img[data-print-id]')];
+      let done = 0;
+      let missing = 0;
+      const loadOne = async img => {
+        let isLoaded = false;
+        try {
+          const { blob } = await getAttachmentBlob(findAttachmentById(img.dataset.printId));
+          if (job !== pdfJob) return;
+          const url = URL.createObjectURL(blob); // 보기용 사진 주소는 오래되면 지워지므로 따로 만듦
+          pdfPhotoUrls.push(url);
+          isLoaded = await new Promise(resolve => {
+            img.onload = () => resolve(true);
+            img.onerror = () => resolve(false);
+            img.src = url;
+          });
+        } catch (e) {}
+        if (job !== pdfJob) return;
+        if (!isLoaded) {
+          missing++;
+          const note = document.createElement('span');
+          note.className = 'pr-meta';
+          note.innerText = '(사진을 불러오지 못했습니다)';
+          img.replaceWith(note);
+        }
+        btn.innerText = `사진 준비 중… ${++done}/${imgs.length}`;
+      };
+      const queue = imgs.slice();
+      await Promise.all([1, 2, 3].map(async () => {
+        while (queue.length > 0 && job === pdfJob) await loadOne(queue.shift());
+      }));
+      if (job !== pdfJob) return;
+      pdfState = 'ready';
+      btn.disabled = false;
+      btn.innerText = '인쇄 창 열기 (PDF로 저장)';
+      if (missing > 0) showToast(`사진 ${missing}장을 불러오지 못했습니다.`, true);
+      else showToast('준비됐습니다. 버튼을 한 번 더 눌러 주세요.');
+    }
+
+    // 저장되는 PDF의 기본 이름은 화면 제목을 따름
+    function printPdf() {
+      const original = document.title;
+      const range = document.getElementById('pdfRange').value;
+      document.title = `우리가족_${reviewYear}${range === 'summary' ? '_돌아보기' : range === 'year' ? '' : `_${range}월`}`;
+      const restore = () => {
+        document.title = original;
+        window.removeEventListener('focus', restore);
+      };
+      window.addEventListener('afterprint', restore, { once: true });
+      window.addEventListener('focus', restore);
+      window.print();
+    }
+
+    function buildPrintSummaryHtml(s) {
+      const row = (label, value) => (value ? `<tr><th>${label}</th><td>${value}</td></tr>` : '');
+      const peak = Math.max(...s.byMonth, 1);
+      const names = list => list.map(([name, n]) => `${escapeHtml(name)} ${n}`).join(' · ');
+      return `
+        <section class="pr-summary">
+          <h2>${s.year}년 돌아보기</h2>
+          <div class="pr-bars">${s.byMonth.map((n, i) => `<div><span>${n || ''}</span><i style="height:${Math.round((n / peak) * 60)}px"></i><b>${i + 1}월</b></div>`).join('')}</div>
+          <table>
+            ${row('일정', `${s.events.length}건 · ${s.eventDays}일`)}
+            ${row('함께', `온 가족 ${s.together}건 · 모임·외식 ${s.gatherings}건`)}
+            ${row('구성원별', MEMBER_ORDER.filter(m => s.memberCounts[m] > 0).map(m => `${m} ${s.memberCounts[m]}`).join(' · '))}
+            ${row('며칠 일정', s.longTrips.slice(0, 10).map(ev => `${escapeHtml(ev.title)} (${formatEventDates(ev)})`).join('<br>'))}
+            ${row('자주 한 일', names(s.topTitles))}
+            ${row('자주 간 곳', names(s.places))}
+            ${row('꾸준히', s.repeats.map(r => `${escapeHtml(r.title)} ${r.dates.length}번`).join(' · '))}
+            ${row('기념일', s.anniversaries.map(a => `${escapeHtml(a.title)} (${formatShortDate(a.date)})`).join('<br>'))}
+          </table>
+        </section>`;
+    }
+
+    function buildPrintHtml(year, range, withPhotos) {
+      const s = buildYearSummary(year);
+      const isMonth = /^\d+$/.test(range);
+      const photoImg = a => `<img data-print-id="${a.id}" alt="">`;
+      const cover = `<header class="pr-cover"><h1>우리 가족</h1><p>${year}년${isMonth ? ` ${range}월` : ''}</p></header>`;
+      if (range === 'summary') {
+        const shots = withPhotos ? pickSpread(s.photos, 9) : [];
+        return `${cover}${buildPrintSummaryHtml(s)}${shots.length ? `<div class="pr-photos pr-n3">${shots.map(photoImg).join('')}</div>` : ''}`;
+      }
+
+      // 날짜별로 정리: 기간 일정은 첫날에 한 번, 매주·매월 반복은 달 머리에 모아 적음
+      const entries = s.events.map(ev => ({ date: ev.start, ev, time: ev.items[0].time }))
+        .concat(s.anniversaries.map(a => ({ date: a.date, anniversary: a, time: '' })));
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        if (isMonth && m !== Number(range)) continue;
+        const prefix = `${year}-${String(m).padStart(2, '0')}`;
+        const list = entries.filter(e => e.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99'));
+        const repeats = s.repeats.map(r => [r.title, r.dates.filter(d => d.startsWith(prefix)).length]).filter(([, n]) => n > 0);
+        if (list.length === 0 && repeats.length === 0) continue;
+        html += `<h2 class="pr-month">${m}월</h2>`;
+        if (repeats.length > 0) html += `<p class="pr-meta">반복 일정: ${repeats.map(([t, n]) => `${escapeHtml(t)} ${n}번`).join(' · ')}</p>`;
+        let day = '';
+        list.forEach(({ date, ev, anniversary }) => {
+          if (date !== day) {
+            day = date;
+            const holiday = getHolidayName(date);
+            html += `<h3 class="pr-day">${m}월 ${Number(date.slice(8))}일 (${DAY_NAMES[parseLocalDateStr(date).getDay()]})${holiday ? ` <small>${escapeHtml(holiday)}</small>` : ''}</h3>`;
+          }
+          if (anniversary) {
+            html += `<div class="pr-entry"><p class="pr-text"><b>🎂 ${escapeHtml(anniversary.title)}</b></p></div>`;
+            return;
+          }
+          const item = ev.items[0];
+          const photos = withPhotos ? getEventPhotos(ev) : [];
+          const times = parseTimeList(item.time).map(t => formatKoreanTime(t)).join(', ');
+          const memos = [...new Set(ev.items.map(it => it.memo).filter(Boolean))];
+          html += `
+            <div class="pr-entry">
+              <p class="pr-text"><b>${escapeHtml(ev.title)}</b></p>
+              <p class="pr-meta">${escapeHtml([ev.days > 1 ? `${formatEventDates(ev)} (${ev.days}일)` : '', times, parseMemberList(item.member).join('·')].filter(Boolean).join(' · '))}</p>
+              ${memos.map(memo => `<p class="pr-text">${escapeHtml(memo)}</p>`).join('')}
+              ${photos.length ? `<div class="pr-photos pr-n${Math.min(photos.length, 3)}">${photos.map(photoImg).join('')}</div>` : ''}
+            </div>`;
+        });
+      }
+      return `${cover}${isMonth ? '' : buildPrintSummaryHtml(s)}${html || '<p>이 기간에는 일정이 없습니다.</p>'}`;
+    }
+
     // ==================== 앱 아이콘 ====================
     const STORAGE_KEY_ICONS = 'family_calendar_icons_v1';
     const XMAS_ICON_ID = 'builtin-xmas';
@@ -6660,11 +7159,76 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       return Boolean(range && dateStr >= range.start && dateStr <= range.end);
     }
 
-    // 기간이 정해진 아이콘 → '항상' 아이콘 → 기본 그림 순서로 먼저, 같은 조건이면 나중에 저장한 것이 먼저
-    function getActiveIcon(dateStr = formatDate(new Date())) {
-      const rank = i => (i.id === DEFAULT_ICON_ID ? 0 : (i.type === 'always' ? 1 : 2));
-      return getAllIcons().filter(i => isIconActiveOn(i, dateStr))
-        .sort((a, b) => rank(b) - rank(a) || b.updatedAt - a.updatedAt)[0] || null;
+    // 한 번에 며칠 동안 나오는 아이콘인지 (짧을수록 특별한 날로 봄)
+    function getIconPeriodDays(icon) {
+      if (icon.type === 'always') return Infinity;
+      if (icon.type === 'seollal' || icon.type === 'chuseok') return 6;
+      if (icon.type === 'once') return getDaysBetween(icon.start, icon.end) + 1;
+      const s = icon.start.slice(5);
+      const e = icon.end.slice(5);
+      return getDaysBetween(`2027-${s}`, `${s <= e ? 2027 : 2028}-${e}`) + 1;
+    }
+
+    // 겹치면: 기간이 짧은 아이콘 → 긴 아이콘 → '항상' → 기본 그림. 기간이 같으면 나중에 저장한 것
+    function compareIconPriority(a, b) {
+      const isDefault = i => (i.id === DEFAULT_ICON_ID ? 1 : 0);
+      const daysA = getIconPeriodDays(a);
+      const daysB = getIconPeriodDays(b);
+      return isDefault(a) - isDefault(b) || (daysA === daysB ? b.updatedAt - a.updatedAt : daysA - daysB);
+    }
+
+    function getActiveIcon(dateStr = formatDate(new Date()), icons = getAllIcons()) {
+      return icons.filter(i => isIconActiveOn(i, dateStr)).sort(compareIconPriority)[0] || null;
+    }
+
+    // 오늘부터 1년 동안 어떤 아이콘이 언제 나오는지: [{ icon, start, end }]
+    function getIconTimeline(icons = getAllIcons()) {
+      const segments = [];
+      let ds = formatDate(new Date());
+      for (let i = 0; i < 365; i++) {
+        const icon = getActiveIcon(ds, icons);
+        const last = segments[segments.length - 1];
+        if (last && (last.icon && last.icon.id) === (icon && icon.id)) last.end = ds;
+        else segments.push({ icon, start: ds, end: ds });
+        ds = shiftLocalDateStr(ds, 1);
+      }
+      return segments;
+    }
+
+    function renderIconTimelineHtml() {
+      const segments = getIconTimeline();
+      if (segments.length < 2) return '';
+      return `
+        <details class="fx-box" style="padding:9px 11px;margin-top:10px">
+          <summary class="fx-text" style="cursor:pointer">앞으로 1년, 언제 어떤 아이콘이 나올까?</summary>
+          <p class="fx-label" style="margin:6px 0;line-height:1.5">기간이 겹치면 더 짧은 기간의 아이콘이 먼저 나옵니다. 길이가 같으면 나중에 저장한 것이 나옵니다.</p>
+          ${segments.map(({ icon, start, end }) => `
+            <div class="att-row" style="padding:4px 0">
+              ${icon ? `<img class="icon-tile" style="width:28px;height:28px;border-radius:8px" src="${icon.image}" alt="">` : '<span class="icon-tile" style="width:28px;height:28px;border-radius:8px">🏠</span>'}
+              <span class="fx-text att-name">${escapeHtml(icon ? (icon.id === DEFAULT_ICON_ID ? '기본 그림' : icon.name || '이름 없음') : '기본 그림')}</span>
+              <span class="fx-label" style="flex:none">${formatShortDate(start)}${start === end ? '' : ` ~ ${formatShortDate(end)}`}</span>
+            </div>`).join('')}
+        </details>`;
+    }
+
+    // 편집 중인 아이콘이 다른 아이콘과 겹치면 그날 무엇이 나오는지 알려 줌
+    function describeIconOverlap(form, id) {
+      const draft = { ...form, id, name: '이 아이콘', updatedAt: Date.now() };
+      const others = getAllIcons().filter(i => i.id !== id && i.id !== DEFAULT_ICON_ID && i.type !== 'always');
+      const wins = new Set();
+      const loses = new Set();
+      let ds = formatDate(new Date());
+      if (form.type === 'once' && form.start > ds) ds = form.start;
+      for (let i = 0; i < 366; i++) {
+        if (isIconActiveOn(draft, ds)) {
+          others.filter(o => isIconActiveOn(o, ds)).forEach(o => (compareIconPriority(draft, o) < 0 ? wins : loses).add(o.name || '이름 없음'));
+        }
+        ds = shiftLocalDateStr(ds, 1);
+      }
+      return [
+        wins.size > 0 ? `겹치는 날에는 '${[...wins].join("', '")}' 대신 이 아이콘이 나옵니다.` : '',
+        loses.size > 0 ? `겹치는 날에는 '${[...loses].join("', '")}' 아이콘이 먼저 나옵니다.` : ''
+      ].filter(Boolean).join(' ');
     }
 
     function applyActiveIcon() {
@@ -6761,7 +7325,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
           ${customDefault ? `<button type="button" class="att-x" onclick="deleteSavedIcon('${DEFAULT_ICON_ID}')" aria-label="처음 그림으로 되돌리기"><i class="fa-solid fa-trash-can text-[11px]"></i></button>` : ''}
         </div>`);
       if (isXmasOff) rows.push('<button type="button" class="fx-btn" style="width:100%" onclick="setXmasIconOff(false)">크리스마스 아이콘 다시 켜기</button>');
-      document.getElementById('iconListBody').innerHTML = rows.join('');
+      document.getElementById('iconListBody').innerHTML = rows.join('') + renderIconTimelineHtml();
       if (customDefault) {
         document.getElementById('iconDefaultTile').innerHTML = `<img class="icon-tile" src="${customDefault.image}" alt="">`;
         return;
@@ -6948,7 +7512,12 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       document.getElementById('iconDateRow').classList.toggle('fx-hidden', !needsDates);
       let hint = '';
       if (form.type === 'yearly') hint = '연도는 무시하고 매년 같은 날짜에 나옵니다. 해마다 그림만 바꿔 쓸 수도 있습니다. ';
-      if (!needsDates || (form.start && form.end)) hint += describeIconPeriod(form);
+      if (!needsDates || (form.start && form.end)) {
+        hint += describeIconPeriod(form);
+        const isReversed = form.type === 'once' && form.end < form.start;
+        const overlap = iconEdit && !isReversed && form.type !== 'always' ? describeIconOverlap(form, iconEdit.id) : '';
+        if (overlap) hint += `\n${overlap}`;
+      }
       document.getElementById('iconPeriodHint').innerText = hint;
     }
 
@@ -7239,7 +7808,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
     }
 
     // ==================== 휴대폰 '뒤로' 버튼으로 열린 창 닫기 ====================
-    const BACK_CLOSABLE_MODALS = ['photoViewer', 'iconModal', 'galleryModal', 'deleteConfirmModal', 'scheduleModal', 'familyStatsModal', 'anniversaryModal'];
+    const BACK_CLOSABLE_MODALS = ['photoViewer', 'yearModal', 'iconModal', 'galleryModal', 'deleteConfirmModal', 'scheduleModal', 'familyStatsModal', 'anniversaryModal'];
     let isBackGuardOn = false;
     let isLeavingBackGuard = false;
     let scheduleFormSnapshot = '';
@@ -7259,6 +7828,7 @@ body.dark-mode #mainHeader { border-top-color: #11151f; }
       const top = getTopOpenModal();
       if (top === 'photoViewer') closePhotoViewer();
       else if (top === 'iconModal') iconEdit ? showIconList() : closeIconModal();
+      else if (top === 'yearModal') closeYearReview();
       else if (top === 'galleryModal') closeGalleryModal();
       else if (top === 'deleteConfirmModal') closeDeleteConfirm();
       else if (top === 'familyStatsModal') closeStatsModal();
